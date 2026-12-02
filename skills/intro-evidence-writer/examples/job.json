@@ -1,0 +1,282 @@
+{
+  "case_id": "synthetic-intro",
+  "notice": "SYNTHETIC teaching example, not official results.",
+  "sources": [
+    {
+      "id": "a",
+      "file": "a.txt",
+      "role": "literature",
+      "title": "Synthetic source a",
+      "authors": [
+        "Synthetic Author a"
+      ],
+      "year": 2024
+    },
+    {
+      "id": "b",
+      "file": "b.txt",
+      "role": "literature",
+      "title": "Synthetic source b",
+      "authors": [
+        "Synthetic Author b"
+      ],
+      "year": 2024
+    },
+    {
+      "id": "method",
+      "file": "method.txt",
+      "role": "own_method",
+      "title": "Synthetic source method",
+      "authors": [],
+      "year": null
+    },
+    {
+      "id": "result",
+      "file": "result.txt",
+      "role": "own_result",
+      "title": "Synthetic source result",
+      "authors": [],
+      "year": null
+    }
+  ],
+  "groups": [
+    {
+      "id": "g-a",
+      "title": "Route optimization",
+      "basis": "Method family"
+    },
+    {
+      "id": "g-b",
+      "title": "Scheduling",
+      "basis": "Method family"
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-a",
+      "source_id": "a",
+      "group_id": "g-a",
+      "problem": "Fixed demand",
+      "method": "Route optimization",
+      "setting": "Fixed demand",
+      "evaluation": {
+        "dataset": "synthetic-a",
+        "metric": "not_reported",
+        "protocol": "not_reported"
+      },
+      "finding": "Study A examines fixed demand with route optimization.",
+      "limitation": {
+        "status": "reported",
+        "text": "Study A evaluates only fixed demand; new requests are outside its reported scope.",
+        "evidence": [
+          {
+            "source_id": "a",
+            "lines": [
+              2,
+              2
+            ],
+            "location": "Synthetic line 2",
+            "quote": "Study A evaluates only fixed demand; new requests are outside its reported scope."
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "source_id": "a",
+          "lines": [
+            1,
+            1
+          ],
+          "location": "Synthetic line 1",
+          "quote": "Study A examines fixed demand with route optimization."
+        }
+      ]
+    },
+    {
+      "id": "card-b",
+      "source_id": "b",
+      "group_id": "g-b",
+      "problem": "Fixed demand",
+      "method": "Scheduling",
+      "setting": "Fixed demand",
+      "evaluation": {
+        "dataset": "synthetic-b",
+        "metric": "not_reported",
+        "protocol": "not_reported"
+      },
+      "finding": "Study B examines fixed demand with scheduling.",
+      "limitation": {
+        "status": "reported",
+        "text": "Study B reports evaluation only under fixed demand.",
+        "evidence": [
+          {
+            "source_id": "b",
+            "lines": [
+              2,
+              2
+            ],
+            "location": "Synthetic line 2",
+            "quote": "Study B reports evaluation only under fixed demand."
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "source_id": "b",
+          "lines": [
+            1,
+            1
+          ],
+          "location": "Synthetic line 1",
+          "quote": "Study B examines fixed demand with scheduling."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Introduction and related work"
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "p0",
+      "section_id": "intro",
+      "sentences": [
+        {
+          "id": "background",
+          "kind": "background",
+          "text": "The two supplied studies consider fixed demand [@a; @b].",
+          "citations": [
+            "a",
+            "b"
+          ],
+          "evidence": [
+            {
+              "source_id": "a",
+              "lines": [
+                1,
+                1
+              ],
+              "location": "Synthetic line 1",
+              "quote": "Study A examines fixed demand with route optimization."
+            },
+            {
+              "source_id": "b",
+              "lines": [
+                1,
+                1
+              ],
+              "location": "Synthetic line 1",
+              "quote": "Study B examines fixed demand with scheduling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p1",
+      "section_id": "intro",
+      "sentences": [
+        {
+          "id": "comparison",
+          "kind": "synthesis",
+          "text": "Route optimization and scheduling address fixed demand through different decision mechanisms [@a; @b].",
+          "citations": [
+            "a",
+            "b"
+          ],
+          "card_ids": [
+            "card-a",
+            "card-b"
+          ],
+          "comparison": "descriptive",
+          "reason": "Both examine fixed demand, while the declared method routes differ."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "section_id": "intro",
+      "sentences": [
+        {
+          "id": "gap",
+          "kind": "gap",
+          "text": "Within the supplied corpus, evaluations are limited to fixed demand, leaving new-request handling outside the reported scope [@a; @b].",
+          "citations": [
+            "a",
+            "b"
+          ],
+          "premises": [
+            "card-a",
+            "card-b"
+          ],
+          "gap_type": "reported_limitation",
+          "scope": "provided_corpus",
+          "scope_text": "Within the supplied corpus",
+          "reason": "Both source-local limitations bound evaluations to fixed demand."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "section_id": "intro",
+      "sentences": [
+        {
+          "id": "contribution",
+          "kind": "contribution",
+          "text": "We develop a method that accepts new requests during operation.",
+          "stage": "implemented",
+          "addresses": [
+            "gap"
+          ],
+          "alignment_reason": "The method targets the new-request scope omitted by the supplied evaluations.",
+          "citations": [],
+          "evidence": [
+            {
+              "source_id": "method",
+              "lines": [
+                1,
+                1
+              ],
+              "location": "Synthetic line 1",
+              "quote": "The developed method accepts new requests during operation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "section_id": "intro",
+      "sentences": [
+        {
+          "id": "result",
+          "kind": "contribution",
+          "text": "On the provided synthetic instance, the method serves 12 requests.",
+          "stage": "measured",
+          "addresses": [
+            "gap"
+          ],
+          "alignment_reason": "This is a bounded evaluation of the developed method.",
+          "citations": [],
+          "evidence": [
+            {
+              "source_id": "result",
+              "lines": [
+                1,
+                1
+              ],
+              "location": "Synthetic line 1",
+              "quote": "On the provided synthetic instance, the method serves 12 requests."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "original_draft": {
+    "file": "original.md"
+  }
+}
