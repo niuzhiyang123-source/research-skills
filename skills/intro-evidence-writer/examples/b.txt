@@ -1,0 +1,2 @@
+Study B examines fixed demand with scheduling.
+Study B reports evaluation only under fixed demand.
