@@ -1,0 +1,2 @@
+Study A examines fixed demand with route optimization.
+Study A evaluates only fixed demand; new requests are outside its reported scope.
