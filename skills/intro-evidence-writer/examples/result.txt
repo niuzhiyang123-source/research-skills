@@ -1,0 +1,1 @@
+On the provided synthetic instance, the method serves 12 requests.
