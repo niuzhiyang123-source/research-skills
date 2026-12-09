@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "",
+  "status": "draft_from_material",
+  "layout": {"width_mm": 180, "height_mm": 90, "orientation": "horizontal"},
+  "legend": true,
+  "export": {"dpi": 300},
+  "groups": [],
+  "entities": [],
+  "relations": [],
+  "source_files": [],
+  "uncertainty": ["模板不可直接渲染：必须填入真实案例实体、关系与精确来源，不得当作正式案例答案"]
+}
