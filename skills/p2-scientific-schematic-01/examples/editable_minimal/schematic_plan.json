@@ -1,0 +1,62 @@
+{
+  "title": "可编辑源文件（示例）",
+  "status": "reviewed_example",
+  "layout": {
+    "width_mm": 140,
+    "height_mm": 65
+  },
+  "legend": false,
+  "entities": [
+    {
+      "id": "sample",
+      "label": "原始样本",
+      "kind": "input",
+      "source": {
+        "path": "material.txt",
+        "quote": "原始样本进入温度处理"
+      }
+    },
+    {
+      "id": "treatment",
+      "label": "温度处理",
+      "kind": "process",
+      "source": {
+        "path": "material.txt",
+        "quote": "原始样本进入温度处理"
+      }
+    },
+    {
+      "id": "measure",
+      "label": "测量结果",
+      "kind": "output",
+      "source": {
+        "path": "material.txt",
+        "quote": "随后读取测量结果"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "sample",
+      "target": "treatment",
+      "relation": "sequence",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "原始样本进入温度处理"
+      }
+    },
+    {
+      "source": "treatment",
+      "target": "measure",
+      "relation": "sequence",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "随后读取测量结果"
+      }
+    }
+  ],
+  "export": {},
+  "source_mode": "agent_or_user_plan"
+}
