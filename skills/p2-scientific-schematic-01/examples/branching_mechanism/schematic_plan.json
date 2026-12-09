@@ -1,0 +1,109 @@
+{
+  "title": "结构关系与作用方向（示例）",
+  "status": "reviewed_example",
+  "layout": {
+    "width_mm": 180,
+    "height_mm": 100
+  },
+  "groups": [
+    {
+      "label": "细胞内部",
+      "members": [
+        "receptor",
+        "sensor",
+        "reporter"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "signal",
+      "label": "外部刺激",
+      "kind": "input",
+      "source": {
+        "path": "material.txt",
+        "quote": "外部刺激先作用于受体"
+      }
+    },
+    {
+      "id": "receptor",
+      "label": "受体",
+      "kind": "entity",
+      "source": {
+        "path": "material.txt",
+        "quote": "外部刺激先作用于受体"
+      }
+    },
+    {
+      "id": "sensor",
+      "label": "胞内传感器",
+      "kind": "process",
+      "source": {
+        "path": "material.txt",
+        "quote": "受体激活胞内传感器"
+      }
+    },
+    {
+      "id": "reporter",
+      "label": "报告模块",
+      "kind": "output",
+      "source": {
+        "path": "material.txt",
+        "quote": "传感器激活报告模块"
+      }
+    },
+    {
+      "id": "inhibitor",
+      "label": "抑制因子",
+      "kind": "condition",
+      "source": {
+        "path": "material.txt",
+        "quote": "抑制因子抑制报告模块"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "signal",
+      "target": "receptor",
+      "relation": "conversion",
+      "label": "作用",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "外部刺激先作用于受体"
+      }
+    },
+    {
+      "source": "receptor",
+      "target": "sensor",
+      "relation": "activation",
+      "label": "激活",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "受体激活胞内传感器"
+      }
+    },
+    {
+      "source": "sensor",
+      "target": "reporter",
+      "relation": "activation",
+      "label": "激活",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "传感器激活报告模块"
+      }
+    },
+    {
+      "source": "inhibitor",
+      "target": "reporter",
+      "relation": "inhibition",
+      "label": "抑制",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "抑制因子抑制报告模块"
+      }
+    }
+  ],
+  "export": {},
+  "source_mode": "agent_or_user_plan"
+}
