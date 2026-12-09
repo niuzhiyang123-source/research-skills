@@ -1,0 +1,230 @@
+{
+  "title": "受体激活、磷酸化与入核（自造机制示例）",
+  "status": "agent_reviewed_synthetic_example",
+  "layout": {
+    "width_mm": 190,
+    "height_mm": 105
+  },
+  "biological_legend": true,
+  "export": {
+    "dpi": 300,
+    "width_mm": 190
+  },
+  "entities": [
+    {
+      "id": "ligand",
+      "label": "配体 L",
+      "kind": "entity",
+      "position": {
+        "x_mm": 21,
+        "y_mm": 34
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "配体L结合膜受体R"
+      }
+    },
+    {
+      "id": "receptor_r",
+      "label": "膜受体 R",
+      "kind": "receptor",
+      "position": {
+        "x_mm": 60,
+        "y_mm": 34
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "膜受体R位于细胞膜"
+      }
+    },
+    {
+      "id": "k1",
+      "label": "蛋白 K1",
+      "kind": "protein",
+      "standard_id": "self-test:K1-not-a-real-identifier",
+      "position": {
+        "x_mm": 91,
+        "y_mm": 34
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "受体R活化蛋白K1"
+      }
+    },
+    {
+      "id": "k1_p",
+      "label": "K1-P",
+      "kind": "protein",
+      "standard_id": "self-test:K1-P-not-a-real-identifier",
+      "position": {
+        "x_mm": 122,
+        "y_mm": 34
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "蛋白K1磷酸化生成K1-P"
+      }
+    },
+    {
+      "id": "k1_p_nuclear",
+      "label": "K1-P（核内）",
+      "kind": "protein",
+      "standard_id": "self-test:K1-P-not-a-real-identifier",
+      "position": {
+        "x_mm": 162,
+        "y_mm": 34
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "K1-P从胞质转运入核"
+      }
+    },
+    {
+      "id": "expression",
+      "label": "报告基因表达（定性）",
+      "kind": "output",
+      "position": {
+        "x_mm": 162,
+        "y_mm": 62
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "激活报告基因表达"
+      }
+    },
+    {
+      "id": "inhibitor",
+      "label": "抑制剂 I",
+      "kind": "entity",
+      "position": {
+        "x_mm": 21,
+        "y_mm": 68
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "抑制剂I抑制受体R"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "label": "细胞膜",
+      "kind": "membrane",
+      "orientation": "vertical",
+      "members": [
+        "receptor_r"
+      ],
+      "region": {
+        "x_mm": 44,
+        "y_mm": 18,
+        "width_mm": 30,
+        "height_mm": 65
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "膜受体R位于细胞膜"
+      }
+    },
+    {
+      "label": "胞质",
+      "kind": "compartment",
+      "members": [
+        "k1",
+        "k1_p"
+      ],
+      "region": {
+        "x_mm": 77,
+        "y_mm": 18,
+        "width_mm": 66,
+        "height_mm": 65
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "K1-P从胞质转运入核"
+      }
+    },
+    {
+      "label": "细胞核",
+      "kind": "compartment",
+      "members": [
+        "k1_p_nuclear",
+        "expression"
+      ],
+      "region": {
+        "x_mm": 145,
+        "y_mm": 18,
+        "width_mm": 38,
+        "height_mm": 65
+      },
+      "source": {
+        "path": "material.txt",
+        "quote": "转运入核"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "ligand",
+      "target": "receptor_r",
+      "relation": "binding",
+      "label": "结合",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "配体L结合膜受体R"
+      }
+    },
+    {
+      "source": "receptor_r",
+      "target": "k1",
+      "relation": "activation",
+      "label": "活化",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "受体R活化蛋白K1"
+      }
+    },
+    {
+      "source": "k1",
+      "target": "k1_p",
+      "relation": "phosphorylation",
+      "label": "+P",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "蛋白K1磷酸化生成K1-P"
+      }
+    },
+    {
+      "source": "k1_p",
+      "target": "k1_p_nuclear",
+      "relation": "translocation",
+      "label": "胞质→核",
+      "compartment_from": "cytosol",
+      "compartment_to": "nucleus",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "K1-P从胞质转运入核"
+      }
+    },
+    {
+      "source": "k1_p_nuclear",
+      "target": "expression",
+      "relation": "activation",
+      "label": "激活",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "激活报告基因表达"
+      }
+    },
+    {
+      "source": "inhibitor",
+      "target": "receptor_r",
+      "relation": "inhibition",
+      "label": "抑制",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "抑制剂I抑制受体R"
+      }
+    }
+  ],
+  "source_mode": "agent_or_user_plan"
+}

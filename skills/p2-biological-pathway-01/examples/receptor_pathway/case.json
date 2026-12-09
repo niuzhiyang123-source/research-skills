@@ -1,0 +1,4 @@
+{
+  "case_id": "example-pathway-001",
+  "output_contract": {"case_id": "string", "status": "string", "artifacts": "list", "sources": "list", "figure": "object", "qa": "object", "uncertainty": "list"}
+}
