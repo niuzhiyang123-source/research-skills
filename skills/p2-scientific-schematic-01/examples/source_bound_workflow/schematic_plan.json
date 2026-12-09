@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "title": "诱导与观察的示意流程（示例）",
+  "status": "reviewed_example",
+  "layout": {
+    "width_mm": 180,
+    "height_mm": 72,
+    "orientation": "horizontal"
+  },
+  "export": {
+    "dpi": 300
+  },
+  "entities": [
+    {
+      "id": "culture",
+      "label": "初始培养物",
+      "kind": "input",
+      "source": {
+        "path": "material.md",
+        "quote": "酵母接种后",
+        "char_start": 27
+      }
+    },
+    {
+      "id": "growth",
+      "label": "16 °C 生长，24 h",
+      "kind": "process",
+      "source": {
+        "path": "material.md",
+        "quote": "16 °C 培养 24 h",
+        "char_start": 35
+      }
+    },
+    {
+      "id": "induction",
+      "label": "30 °C 诱导，2 h",
+      "kind": "process",
+      "source": {
+        "path": "material.md",
+        "quote": "30 °C 诱导 2 h",
+        "char_start": 50
+      }
+    },
+    {
+      "id": "inhibitor",
+      "label": "抑制剂处理",
+      "kind": "condition",
+      "source": {
+        "path": "material.md",
+        "quote": "加入抑制剂",
+        "char_start": 66
+      }
+    },
+    {
+      "id": "observe",
+      "label": "观察 120 min",
+      "kind": "output",
+      "source": {
+        "path": "material.md",
+        "quote": "观察 120 min",
+        "char_start": 72
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "culture",
+      "target": "growth",
+      "relation": "sequence",
+      "label": "接种",
+      "evidence": {
+        "path": "material.md",
+        "quote": "酵母接种后按 16 °C 培养 24 h"
+      }
+    },
+    {
+      "source": "growth",
+      "target": "induction",
+      "relation": "sequence",
+      "label": "转移",
+      "evidence": {
+        "path": "material.md",
+        "quote": "再转移到 30 °C 诱导 2 h"
+      }
+    },
+    {
+      "source": "induction",
+      "target": "observe",
+      "relation": "sequence",
+      "label": "处理与观察",
+      "evidence": {
+        "path": "material.md",
+        "quote": "诱导后加入抑制剂观察 120 min"
+      }
+    },
+    {
+      "source": "inhibitor",
+      "target": "observe",
+      "relation": "inhibition",
+      "label": "条件",
+      "evidence": {
+        "path": "material.md",
+        "quote": "加入抑制剂观察 120 min"
+      }
+    }
+  ],
+  "source_mode": "agent_or_user_plan"
+}
