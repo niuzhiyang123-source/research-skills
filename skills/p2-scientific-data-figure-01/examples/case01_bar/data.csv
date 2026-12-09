@@ -1,0 +1,7 @@
+Genotype,Treatment,Yield (%),SD (%)
+WT,Control,82.1,2.3
+WT,Stress,61.4,3.1
+mutant,Control,78.5,2.0
+mutant,Stress,70.2,2.8
+complemented,Control,80.9,2.2
+complemented,Stress,68.7,3.0

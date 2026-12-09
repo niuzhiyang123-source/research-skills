@@ -1,0 +1,11 @@
+{
+  "case_id": "example-line-002",
+  "task": "Plot the concentration of two groups over time as a line chart.",
+  "output_contract": {
+    "case_id": "string",
+    "status": "success | partial | failed",
+    "artifacts": "list of produced files with roles",
+    "evidence_map": "path to the element-to-source mapping",
+    "uncertainty": "list of unresolved items"
+  }
+}

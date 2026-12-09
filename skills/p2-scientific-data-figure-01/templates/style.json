@@ -1,0 +1,12 @@
+{
+  "palette": "okabe_ito",
+  "dpi": 300,
+  "font": "",
+  "_notes": {
+    "usage": "python -B scripts/run.py --stage render --style templates/style.json",
+    "palette": "okabe_ito | muted | mono; a hatch or marker is added automatically once four series share one panel",
+    "dpi": "300 for raster output; vector files are resolution free",
+    "font": "leave empty to auto-detect an installed font; set a family name to override",
+    "size_mm": "omit this key to keep the size inferred from the task text (single column 88 mm, double column 180 mm)"
+  }
+}

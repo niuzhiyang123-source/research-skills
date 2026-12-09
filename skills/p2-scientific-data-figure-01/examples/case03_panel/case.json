@@ -1,0 +1,10 @@
+{
+  "case_id": "example-panel-003",
+  "task": "Two-panel figure: yield by genotype and a growth curve.",
+  "output_contract": {
+    "case_id": "string",
+    "status": "success | partial | failed",
+    "artifacts": "list of produced files with roles",
+    "evidence_map": "path to the element-to-source mapping"
+  }
+}

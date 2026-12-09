@@ -1,0 +1,14 @@
+{
+  "case_id": "example-bar-001",
+  "task": "Draw a grouped bar chart of yield for three genotypes under two treatments.",
+  "output_contract": {
+    "case_id": "string",
+    "status": "success | partial | failed",
+    "artifacts": "list of produced files with roles",
+    "evidence_map": "path to the element-to-source mapping",
+    "uncertainty": "list of unresolved items"
+  },
+  "constraints": {
+    "dpi": 300
+  }
+}
