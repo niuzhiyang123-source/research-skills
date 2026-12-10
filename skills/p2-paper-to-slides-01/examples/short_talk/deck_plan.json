@@ -1,0 +1,157 @@
+{
+  "deck_id": "example_calibrated_model",
+  "title": "温度协变量与预测误差（自造示例）",
+  "version": "v001",
+  "status": "agent_reviewed_example",
+  "max_slides": 5,
+  "audience": "方法讨论小组",
+  "duration_minutes": 5,
+  "theme": {
+    "primary": "2166AC",
+    "muted": "666666",
+    "body_font_size": 22
+  },
+  "slides": [
+    {
+      "slide_id": "s001",
+      "role": "cover",
+      "title": "温度协变量与预测误差",
+      "claim": "自造数据示例：从问题到证据，而非把论文段落贴到页面",
+      "bullets": [
+        "五页方法讨论示例",
+        "数据与材料均为自造"
+      ],
+      "evidence": [],
+      "speaker_notes": {
+        "narrative": "明确这是接口演示，避免观众将数值误解为真实实验结果",
+        "transition": "先说明为什么需要增加协变量",
+        "backup": "没有真实样本来源与实验背景"
+      }
+    },
+    {
+      "slide_id": "s002",
+      "role": "problem",
+      "title": "比较必须控制数据切分",
+      "claim": "单一比较问题决定页面取舍",
+      "bullets": [
+        "问题：增加温度协变量能否减小预测误差",
+        "比较：不含温度项的基线与含温度项模型",
+        "对照：测试集保持不变"
+      ],
+      "evidence": [
+        {
+          "source_id": "material-method",
+          "path": "material.md",
+          "locator": "研究问题与方法段",
+          "quote": "使用同一批校准数据，比较不含温度项的基线模型与含温度项的模型。测试集保持不变。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "强调这里比较的是同一数据切分上的模型误差，不是整套实验优劣",
+        "transition": "确定比较口径后再看误差数值",
+        "backup": "原材料没有给出训练过程，不能补充模型名称与调参细节"
+      }
+    },
+    {
+      "slide_id": "s003",
+      "role": "method",
+      "title": "该方法记录没有训练细节",
+      "claim": "能讲到控制变量与数据文件，不能虚构训练过程",
+      "bullets": [
+        "输入：results.csv 中的模型名称与 RMSE",
+        "比较基础：同一测试集",
+        "已知缺口：原始实验采集细节未给出"
+      ],
+      "evidence": [
+        {
+          "source_id": "results-csv",
+          "path": "results.csv",
+          "locator": "第1行及两行数据",
+          "quote": "model,rmse"
+        },
+        {
+          "source_id": "material-limit",
+          "path": "material.md",
+          "locator": "方法段末句",
+          "quote": "此示例不包含原始实验采集细节。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "把不确定性放在方法解释之前，防止把模型名称误认为已有严格实验配置",
+        "transition": "在限定口径下读取误差",
+        "backup": "方法复现需要原始数据和完整训练记录"
+      }
+    },
+    {
+      "slide_id": "s004",
+      "role": "result",
+      "title": "本记录中含温度项模型误差更低",
+      "claim": "由 9.8 降至 8.4，限定于这一自造计算记录",
+      "bullets": [
+        "同一测试集，比较 RMSE",
+        "9.8 与 8.4 均来自原表",
+        "未进行显著性检验"
+      ],
+      "evidence": [
+        {
+          "source_id": "results-csv-baseline",
+          "path": "results.csv",
+          "locator": "Baseline 行",
+          "quote": "Baseline,9.8"
+        },
+        {
+          "source_id": "results-csv-treatment",
+          "path": "results.csv",
+          "locator": "Temperature covariate 行",
+          "quote": "Temperature covariate,8.4"
+        },
+        {
+          "source_id": "material-result",
+          "path": "material.md",
+          "locator": "结果段",
+          "quote": "没有进行显著性检验。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "先读两个具体数字，再限定它来自一个切分；不把误差差异扩展为普遍因果结论",
+        "transition": "最后说明适用范围与下一步材料",
+        "backup": "显著性未测，不能用 p 值或置信区间替代"
+      },
+      "table": {
+        "path": "results.csv",
+        "columns": [
+          "model",
+          "rmse"
+        ],
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "slide_id": "s005",
+      "role": "limitation",
+      "title": "一次切分不足以支持外部推广",
+      "claim": "结果是接口演示证据，不是可泛化科学结论",
+      "bullets": [
+        "局限：只有一个数据切分",
+        "不能判断真实实验可重复性或外部效度",
+        "复现所需材料：真实原始数据、采集细节及多切分验证"
+      ],
+      "evidence": [
+        {
+          "source_id": "material-limit",
+          "path": "material.md",
+          "locator": "局限段",
+          "quote": "该记录只有一个数据切分，不能据此判断真实实验可重复性或外部效度。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "结束在适用边界而不是夸大结论，说明可用于复现例程但不能作为实验论文",
+        "transition": "需要时展示源材料与 CSV 的对应关系",
+        "backup": "可复核 results.csv，但不能把自造数据当独立验证"
+      }
+    }
+  ]
+}
