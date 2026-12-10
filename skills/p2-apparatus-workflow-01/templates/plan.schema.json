@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source-bound scientific schematic plan, version 1",
+  "type": "object",
+  "required": [
+    "status",
+    "entities",
+    "relations",
+    "layout"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "default": 1
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "status": {
+      "type": "string",
+      "description": "draft_from_material | agent_reviewed | reviewed_example"
+    },
+    "source_mode": {
+      "type": "string",
+      "description": "agent_or_user_plan or deterministic_draft"
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "width_mm": {
+          "type": "number",
+          "minimum": 65,
+          "maximum": 300,
+          "default": 180
+        },
+        "height_mm": {
+          "type": "number",
+          "minimum": 45,
+          "maximum": 247
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal"
+        },
+        "single_column": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "legend": {
+      "type": "boolean",
+      "default": true
+    },
+    "export": {
+      "type": "object",
+      "properties": {
+        "dpi": {
+          "type": "integer",
+          "minimum": 150,
+          "maximum": 1200,
+          "default": 300
+        }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "members"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "source_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "rationale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "locator": {
+      "type": "object",
+      "required": [
+        "path",
+        "quote"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "real path relative to /input, or absolute supplied source file"
+        },
+        "quote": {
+          "type": "string",
+          "description": "exact short quote from the given source"
+        },
+        "char_start": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "input",
+            "process",
+            "entity",
+            "condition",
+            "decision",
+            "output",
+            "stage",
+            "group",
+            "gene",
+            "protein",
+            "complex",
+            "cell",
+            "receptor",
+            "device",
+            "step",
+            "material"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "stage": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "step_no": {
+          "type": [
+            "string",
+            "integer",
+            "null"
+          ]
+        },
+        "symbol": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "flask",
+            "receiver",
+            "condenser",
+            "column",
+            "pump",
+            "heat",
+            "heat_source",
+            "detector",
+            "instrument",
+            null
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/locator"
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Optional source-reviewed drawing coordinates [x,y] in mm; schematic placement, not physical scale."
+        }
+      },
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "source",
+        "target",
+        "relation",
+        "label",
+        "evidence"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "entity id that supplies the directed relation"
+        },
+        "target": {
+          "type": "string",
+          "description": "entity id receiving the relation"
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "sequence",
+            "activation",
+            "inhibition",
+            "contains",
+            "feedback",
+            "parallel",
+            "measures",
+            "input",
+            "output",
+            "conversion",
+            "association",
+            "promotes",
+            "binding",
+            "phosphorylation",
+            "ubiquitination",
+            "translocation",
+            "material_flow",
+            "energy_flow",
+            "information_flow",
+            "assembly"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "evidence": {
+          "$ref": "#/$defs/locator"
+        },
+        "source_port": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "lower_left",
+            "upper_right"
+          ],
+          "description": "Explicit drawing anchor; lower_left and upper_right only for condenser/column glyphs."
+        },
+        "target_port": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "lower_left",
+            "upper_right"
+          ],
+          "description": "Explicit drawing anchor; lower_left and upper_right only for condenser/column glyphs."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

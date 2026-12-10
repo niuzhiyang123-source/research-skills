@@ -1,0 +1,10 @@
+{
+  "case_id": "example-route-002",
+  "output_contract": {
+    "case_id": "string",
+    "status": "string",
+    "artifacts": "list",
+    "evidence": "string",
+    "qa": "object"
+  }
+}

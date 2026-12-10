@@ -1,0 +1,10 @@
+{
+  "case_id": "example-apparatus-001",
+  "output_contract": {
+    "case_id": "string",
+    "status": "string",
+    "artifacts": "list",
+    "evidence": "string",
+    "qa": "object"
+  }
+}

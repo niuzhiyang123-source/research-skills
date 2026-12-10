@@ -1,0 +1,155 @@
+{
+  "title": "装置连接与物料流向（自造示例）",
+  "status": "agent_reviewed",
+  "diagram_type": "apparatus",
+  "layout": {
+    "width_mm": 180,
+    "height_mm": 110
+  },
+  "entities": [
+    {
+      "id": "sample",
+      "label": "样品，250 mL",
+      "kind": "material",
+      "source": {
+        "path": "material.txt",
+        "quote": "250 mL 样品加入蒸馏瓶"
+      },
+      "position": [
+        23,
+        48
+      ]
+    },
+    {
+      "id": "flask",
+      "label": "蒸馏瓶",
+      "kind": "device",
+      "symbol": "flask",
+      "source": {
+        "path": "material.txt",
+        "quote": "250 mL 样品加入蒸馏瓶"
+      },
+      "position": [
+        65,
+        48
+      ]
+    },
+    {
+      "id": "condenser",
+      "label": "冷凝管",
+      "kind": "device",
+      "symbol": "condenser",
+      "source": {
+        "path": "material.txt",
+        "quote": "加热后蒸气进入冷凝管"
+      },
+      "position": [
+        112,
+        48
+      ]
+    },
+    {
+      "id": "receiver",
+      "label": "接收瓶",
+      "kind": "output",
+      "source": {
+        "path": "material.txt",
+        "quote": "冷凝液进入接收瓶"
+      },
+      "position": [
+        158,
+        48
+      ]
+    },
+    {
+      "id": "cold_in",
+      "label": "冷水入口（下端）",
+      "kind": "input",
+      "source": {
+        "path": "material.txt",
+        "quote": "冷水从冷凝管下端进入、上端流出"
+      },
+      "position": [
+        65,
+        86
+      ]
+    },
+    {
+      "id": "cold_out",
+      "label": "冷水出口（上端）",
+      "kind": "output",
+      "source": {
+        "path": "material.txt",
+        "quote": "冷水从冷凝管下端进入、上端流出"
+      },
+      "position": [
+        156,
+        23
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source": "sample",
+      "target": "flask",
+      "relation": "material_flow",
+      "label": "加样",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "250 mL 样品加入蒸馏瓶"
+      },
+      "source_port": "right",
+      "target_port": "left"
+    },
+    {
+      "source": "flask",
+      "target": "condenser",
+      "relation": "material_flow",
+      "label": "蒸气",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "加热后蒸气进入冷凝管"
+      },
+      "source_port": "right",
+      "target_port": "top"
+    },
+    {
+      "source": "condenser",
+      "target": "receiver",
+      "relation": "material_flow",
+      "label": "冷凝液",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "冷凝液进入接收瓶"
+      },
+      "source_port": "bottom",
+      "target_port": "left"
+    },
+    {
+      "source": "cold_in",
+      "target": "condenser",
+      "relation": "material_flow",
+      "label": "冷水",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "冷水从冷凝管下端进入"
+      },
+      "source_port": "right",
+      "target_port": "lower_left"
+    },
+    {
+      "source": "condenser",
+      "target": "cold_out",
+      "relation": "material_flow",
+      "label": "冷却水",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "上端流出"
+      },
+      "source_port": "upper_right",
+      "target_port": "left"
+    }
+  ],
+  "export": {},
+  "source_mode": "agent_or_user_plan"
+}

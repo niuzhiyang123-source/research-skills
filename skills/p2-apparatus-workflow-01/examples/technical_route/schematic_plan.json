@@ -1,0 +1,86 @@
+{
+  "title": "带序号的计算路线（自造示例）",
+  "status": "agent_reviewed",
+  "diagram_type": "technical_route",
+  "layout": {
+    "width_mm": 180,
+    "height_mm": 72
+  },
+  "legend": false,
+  "entities": [
+    {
+      "id": "input",
+      "label": "原始测量数据",
+      "kind": "input",
+      "step_no": 1,
+      "source": {
+        "path": "material.txt",
+        "quote": "步骤 1，整理原始测量数据"
+      }
+    },
+    {
+      "id": "calibration",
+      "label": "仪器偏差校准",
+      "kind": "step",
+      "step_no": 2,
+      "source": {
+        "path": "material.txt",
+        "quote": "步骤 2，校准仪器偏差"
+      }
+    },
+    {
+      "id": "errors",
+      "label": "误差指标计算",
+      "kind": "step",
+      "step_no": 3,
+      "source": {
+        "path": "material.txt",
+        "quote": "步骤 3，计算误差指标"
+      }
+    },
+    {
+      "id": "summary",
+      "label": "汇总结论",
+      "kind": "output",
+      "step_no": 4,
+      "source": {
+        "path": "material.txt",
+        "quote": "步骤 4，汇总结论"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "source": "input",
+      "target": "calibration",
+      "relation": "sequence",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "步骤 2，校准仪器偏差"
+      }
+    },
+    {
+      "source": "calibration",
+      "target": "errors",
+      "relation": "sequence",
+      "label": "校准结果",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "步骤 2 与步骤 3 都有对应的结构化结果"
+      }
+    },
+    {
+      "source": "errors",
+      "target": "summary",
+      "relation": "sequence",
+      "label": "误差指标",
+      "evidence": {
+        "path": "material.txt",
+        "quote": "步骤 3，计算误差指标；步骤 4，汇总结论"
+      }
+    }
+  ],
+  "export": {},
+  "source_mode": "agent_or_user_plan"
+}
