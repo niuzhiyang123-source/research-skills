@@ -1,0 +1,12 @@
+{
+  "case_id": "example-slides-001",
+  "output_contract": {
+    "case_id": "string",
+    "status": "string",
+    "deck": "object",
+    "artifacts": "list",
+    "evidence_map": "string",
+    "versions": "object",
+    "uncertainty": "list"
+  }
+}

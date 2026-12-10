@@ -1,0 +1,25 @@
+{
+  "name": "自造可编辑模板示例",
+  "width_in": 13.333,
+  "height_in": 7.5,
+  "primary": "1F4E79",
+  "ink": "1E293B",
+  "font": "Microsoft YaHei",
+  "layouts": [
+    {
+      "name": "Title Slide",
+      "placeholders": [
+        {"idx": 0, "type": "TITLE", "prompt": "Report title", "x": 0.85, "y": 1.0, "w": 11.6, "h": 1.1, "font_size": 28},
+        {"idx": 1, "type": "SUBTITLE", "prompt": "Subtitle", "x": 0.9, "y": 3.0, "w": 11.4, "h": 0.9, "font_size": 18}
+      ]
+    },
+    {
+      "name": "Title and Content",
+      "prompt": "Evidence body",
+      "placeholders": [
+        {"idx": 0, "type": "TITLE", "prompt": "Slide title", "x": 0.65, "y": 0.3, "w": 12.0, "h": 0.75, "font_size": 26},
+        {"idx": 1, "type": "BODY", "prompt": "Source-bound bullets", "x": 0.72, "y": 1.55, "w": 11.65, "h": 4.55, "font_size": 17}
+      ]
+    }
+  ]
+}
