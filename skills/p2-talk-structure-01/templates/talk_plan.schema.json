@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Audience-bound talk and source-backed question rehearsal",
+  "type": "object",
+  "required": ["report_goal", "audience_profile", "duration_minutes", "qa_seconds", "max_slides", "slides", "q_and_a"],
+  "properties": {
+    "report_goal": {"description": "句面可核查目标；最简可写字符串，完整可写 outcome/audience_action 对象"},
+    "audience_profile": {"type": "object", "required": ["role", "prior_knowledge", "concerns"], "properties": {"role": {"type": "string"}, "prior_knowledge": {"type": "string"}, "concerns": {"type": "array"}, "terminology_scope": {"type": "string"}}},
+    "selection_policy": {"type": "string"},
+    "inclusions": {"type": "array", "items": {"type": "object", "required": ["source_id", "purpose"]}},
+    "exclusions": {"type": "array", "items": {"type": "object", "required": ["topic", "reason"]}},
+    "duration_minutes": {"type": "number", "exclusiveMinimum": 0},
+    "qa_seconds": {"type": "number", "minimum": 0},
+    "max_slides": {"type": "integer", "minimum": 1},
+    "slides": {"type": "array", "items": {"type": "object", "required": ["slide_id", "role", "seconds", "title", "evidence"], "properties": {"slide_id": {"type": "string"}, "role": {"type": "string"}, "seconds": {"type": "number", "exclusiveMinimum": 0}, "title": {"type": "string"}, "evidence": {"type": "array"}, "speaker_notes": {"oneOf": [{"type": "string"}, {"type": "object"}]}}}},
+    "q_and_a": {"type": "array", "items": {"type": "object", "required": ["id", "question", "short_answer", "supporting_slide_ids"], "properties": {"id": {"type": "string"}, "question": {"type": "string"}, "short_answer": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "object", "properties": {"path": {"type": "string"}, "locator": {"type": "string"}, "quote": {"type": "string"}}}}, "supporting_slide_ids": {"type": "array", "items": {"type": "string"}}, "unknown": {"type": "boolean"}}}}
+  }
+}

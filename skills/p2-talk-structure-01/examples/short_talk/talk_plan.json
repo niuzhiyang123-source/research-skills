@@ -1,0 +1,246 @@
+{
+  "deck_id": "example_method_talk",
+  "title": "温度协变量与校准误差（自造汇报示例）",
+  "version": "v001",
+  "report_goal": {
+    "outcome": "让方法讨论小组明确本记录的数值比较口径及其适用边界",
+    "audience_action": "能够指出当前可报告的结论和复现仍需补充的材料"
+  },
+  "audience_profile": {
+    "role": "方法讨论小组",
+    "prior_knowledge": "熟悉 RMSE，未预设了解本次具体采集过程",
+    "concerns": [
+      "比较口径是否一致",
+      "是否统计显著",
+      "能否跨条件推广"
+    ],
+    "terminology_scope": "保留模型/协变量/RMSE，统计显著性作边界说明"
+  },
+  "selection_policy": "围绕一次数值记录的证据强度取舍，不按论文自然段切页；优先保留方法可比性和限制。",
+  "inclusions": [
+    {
+      "source_id": "material-method",
+      "slide_id": "s002",
+      "purpose": "固定比较对象与数据切分"
+    },
+    {
+      "source_id": "results-csv",
+      "slide_id": "s004",
+      "purpose": "传达核心 RMSE 数值与原始行号"
+    },
+    {
+      "source_id": "material-limit",
+      "slide_id": "s005",
+      "purpose": "限定单切分与未知外部表现"
+    }
+  ],
+  "exclusions": [
+    {
+      "topic": "训练超参数和原始样本详情",
+      "reason": "实际材料未给出，不能为了补方法完整度而猜测"
+    }
+  ],
+  "duration_minutes": 5,
+  "qa_seconds": 60,
+  "max_slides": 5,
+  "theme": {
+    "primary": "2166AC",
+    "muted": "666666",
+    "body_font_size": 22
+  },
+  "q_and_a": [
+    {
+      "id": "q01",
+      "question": "8.4 相对 9.8 能声称统计显著改进吗？",
+      "short_answer": "不能。本次记录没有做显著性检验，只报告该切分下的两个 RMSE。",
+      "evidence": [
+        {
+          "path": "material.md",
+          "locator": "结果段",
+          "quote": "没有进行显著性检验。"
+        }
+      ],
+      "supporting_slide_ids": [
+        "s004",
+        "s005"
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "这个结果可以用于其它采集条件吗？",
+      "short_answer": "现有记录只有一个切分，尚不能判断可重复性或外部效度；补充跨条件验证后另行评估。",
+      "evidence": [
+        {
+          "path": "material.md",
+          "locator": "局限段",
+          "quote": "该记录只有一个数据切分，不能据此判断真实实验可重复性或外部效度。"
+        }
+      ],
+      "supporting_slide_ids": [
+        "s005"
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "模型训练和样本采集的完整细节是什么？",
+      "short_answer": "材料没有提供这些细节。保留为未回答问题，不能自行补写训练模型或采集过程。",
+      "unknown": true,
+      "evidence": [
+        {
+          "path": "material.md",
+          "locator": "方法段",
+          "quote": "此示例不包含原始实验采集细节。"
+        }
+      ],
+      "supporting_slide_ids": [
+        "s003"
+      ]
+    }
+  ],
+  "slides": [
+    {
+      "slide_id": "s001",
+      "role": "cover",
+      "seconds": 30,
+      "title": "温度协变量与校准误差",
+      "claim": "自造示例：五分钟说清一组比较及其边界",
+      "bullets": [
+        "方法讨论",
+        "源数据：自造示例"
+      ],
+      "speaker_notes": {
+        "narrative": "明确这是接口演示，建立的预期是看懂比较而不是把自造数据当科学发现",
+        "transition": "先从比较口径开始",
+        "backup": "所有结果都定位到同目录 material.md 与 results.csv"
+      }
+    },
+    {
+      "slide_id": "s002",
+      "role": "problem",
+      "seconds": 40,
+      "title": "先固定比较口径，再谈误差降低",
+      "bullets": [
+        "问题：增加温度协变量能否减小预测误差",
+        "比较：不含温度项与含温度项模型",
+        "同一批校准数据，测试集不变"
+      ],
+      "evidence": [
+        {
+          "source_id": "material-method",
+          "path": "material.md",
+          "locator": "方法段",
+          "quote": "使用同一批校准数据，比较不含温度项的基线模型与含温度项的模型。测试集保持不变。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "方法讨论重点是控制条件，而不是先说谁赢了多少",
+        "transition": "接着明确哪些实施细节还无法回答",
+        "backup": "q03：训练与采集细节在源材料中缺失"
+      }
+    },
+    {
+      "slide_id": "s003",
+      "role": "method",
+      "seconds": 45,
+      "title": "当前材料不足以复核训练过程",
+      "bullets": [
+        "直接指标：results.csv 的 model 与 rmse",
+        "比较基础：同一测试集",
+        "缺口：原始实验采集细节"
+      ],
+      "evidence": [
+        {
+          "source_id": "results-csv",
+          "path": "results.csv",
+          "locator": "第1行",
+          "quote": "model,rmse"
+        },
+        {
+          "source_id": "material-limit",
+          "path": "material.md",
+          "locator": "方法段末句",
+          "quote": "此示例不包含原始实验采集细节。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "把可验证与不可复现的内容分开，方法页不必凭记忆补模型族或调参",
+        "transition": "在限定口径下读取两个源行",
+        "backup": "q03：待补项为原始采集与训练记录"
+      }
+    },
+    {
+      "slide_id": "s004",
+      "role": "result",
+      "seconds": 55,
+      "title": "本记录中含温度项模型误差更低",
+      "bullets": [
+        "同一测试集，比较 RMSE",
+        "9.8 与 8.4 来自原表",
+        "未进行显著性检验"
+      ],
+      "evidence": [
+        {
+          "source_id": "results-baseline",
+          "path": "results.csv",
+          "locator": "物理行2",
+          "quote": "Baseline,9.8"
+        },
+        {
+          "source_id": "results-treatment",
+          "path": "results.csv",
+          "locator": "物理行3",
+          "quote": "Temperature covariate,8.4"
+        },
+        {
+          "source_id": "material-result",
+          "path": "material.md",
+          "locator": "结果段",
+          "quote": "没有进行显著性检验。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "先展示原始数值并指明行号，再用一句话限定其单一计算记录的含义",
+        "transition": "最后收束到证据边界，明确演讲没有推广太强的结论",
+        "backup": "q01：不声称统计显著；可回到 CSV 与原文结果段"
+      },
+      "table": {
+        "path": "results.csv",
+        "columns": [
+          "model",
+          "rmse"
+        ],
+        "rows": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "slide_id": "s005",
+      "role": "limitation",
+      "seconds": 50,
+      "title": "结论限定在这一个数据切分",
+      "bullets": [
+        "本次：含温度项模型 RMSE 更低",
+        "未验证：统计显著性与外部推广",
+        "后续需要：真实采集与多切分记录"
+      ],
+      "evidence": [
+        {
+          "source_id": "material-limit",
+          "path": "material.md",
+          "locator": "局限段",
+          "quote": "该记录只有一个数据切分，不能据此判断真实实验可重复性或外部效度。"
+        }
+      ],
+      "speaker_notes": {
+        "narrative": "将听众带回到结论的范围；这里的后续是复现条件，不是自造已完成的新研究",
+        "transition": "进入按方法、显著性和外部 validity 准备的三组问答",
+        "backup": "q01 显著性；q02 跨条件；q03 采集与训练缺口"
+      }
+    }
+  ],
+  "status": "agent_reviewed_synthetic_example",
+  "transition_seconds": 10,
+  "time_budget_includes_qa": true
+}

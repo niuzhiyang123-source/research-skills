@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source-bound audience and time-budgeted talk plan",
+  "type": "object",
+  "required": [
+    "deck_id",
+    "title",
+    "version",
+    "max_slides",
+    "slides",
+    "report_goal",
+    "audience_profile",
+    "selection_policy",
+    "inclusions",
+    "duration_minutes"
+  ],
+  "properties": {
+    "deck_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "description": "draft_from_sources or an actual source-reviewed state, not an invented benchmark verdict"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
+    "max_slides": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "muted": {
+          "type": "string"
+        },
+        "body_font_size": {
+          "type": "number",
+          "minimum": 10
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slide_id",
+          "role",
+          "title",
+          "bullets",
+          "seconds"
+        ],
+        "properties": {
+          "slide_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "cover/problem/method/result/limitation/conclusion or source-appropriate role"
+          },
+          "title": {
+            "type": "string",
+            "description": "page-level claim, not a long paragraph or a generic Results label"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "integer"
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/evidence"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/evidence"
+            }
+          },
+          "speaker_notes": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "narrative": {
+                    "type": "string"
+                  },
+                  "transition": {
+                    "type": "string"
+                  },
+                  "backup": {
+                    "type": "string"
+                  },
+                  "uncertainty": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "visual": {
+            "$ref": "#/$defs/visual"
+          },
+          "layout_name": {
+            "type": "string"
+          },
+          "layout_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "enum": [
+              "update",
+              "keep"
+            ],
+            "description": "keep only with explicit --base-deck; plan still covers all pages"
+          },
+          "table": {
+            "type": "object",
+            "required": [
+              "path",
+              "rows",
+              "columns"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 2
+                }
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "report_goal": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "audience_profile": {
+      "type": "object",
+      "required": [
+        "role",
+        "prior_knowledge",
+        "concerns"
+      ]
+    },
+    "selection_policy": {
+      "type": [
+        "string",
+        "object"
+      ]
+    },
+    "inclusions": {
+      "type": "array"
+    },
+    "exclusions": {
+      "type": "array"
+    },
+    "q_and_a": {
+      "type": "array"
+    },
+    "qa_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "transition_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "time_budget_includes_qa": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "source_id"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "figure_id": {
+          "type": "string"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "required": [
+        "asset_path",
+        "source_id"
+      ],
+      "properties": {
+        "asset_path": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "caption": {
+          "type": "string"
+        },
+        "fit": {
+          "enum": [
+            "contain"
+          ]
+        }
+      }
+    }
+  }
+}
