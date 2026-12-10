@@ -1,0 +1,122 @@
+{
+  "title": "温度协变量与校准误差（自造图形摘要）",
+  "subtitle": "一次计算记录的结果，不作统计显著性或外部推广",
+  "status": "agent_reviewed_synthetic_example",
+  "layout": {
+    "width_mm": 200,
+    "height_mm": 126
+  },
+  "export": {
+    "dpi": 300
+  },
+  "panels": [
+    {
+      "role": "problem",
+      "title": "研究问题",
+      "claim": "温度偏移下，含温度项的模型能否降低误差？",
+      "bullets": [
+        "固定比较条件",
+        "读 RMSE"
+      ],
+      "source": {
+        "path": "material.md",
+        "quote": "温度偏移影响校准，评估两个模型在相同比较条件下的误差。"
+      }
+    },
+    {
+      "role": "method",
+      "title": "方法路线",
+      "claim": "同一数据切分下比较两个模型",
+      "source": {
+        "path": "material.md",
+        "quote": "比较不含温度项的基线模型与含温度项模型。"
+      },
+      "visual": {
+        "entities": [
+          {
+            "id": "s0",
+            "label": "Same data split",
+            "kind": "process",
+            "source": {
+              "path": "material.md",
+              "quote": "使用同一数据切分"
+            }
+          },
+          {
+            "id": "s1",
+            "label": "Two models",
+            "kind": "process",
+            "source": {
+              "path": "material.md",
+              "quote": "比较不含温度项的基线模型与含温度项模型"
+            }
+          },
+          {
+            "id": "s2",
+            "label": "Compare RMSE",
+            "kind": "process",
+            "source": {
+              "path": "material.md",
+              "quote": "比较 RMSE"
+            }
+          }
+        ],
+        "relations": [
+          {
+            "source": "s0",
+            "target": "s1",
+            "relation": "sequence",
+            "label": "",
+            "evidence": {
+              "path": "material.md",
+              "quote": "使用同一数据切分，比较 RMSE"
+            }
+          },
+          {
+            "source": "s1",
+            "target": "s2",
+            "relation": "sequence",
+            "label": "",
+            "evidence": {
+              "path": "material.md",
+              "quote": "使用同一数据切分，比较 RMSE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "result",
+      "title": "核心结果",
+      "claim": "单次记录：9.8→8.4",
+      "source": {
+        "path": "material.md",
+        "quote": "RMSE 来自同一次自造计算记录。"
+      },
+      "data": {
+        "source": {
+          "path": "results.csv",
+          "quote": "model,rmse",
+          "table": 1
+        },
+        "rows": [
+          2,
+          3
+        ],
+        "category_field": "model",
+        "value_field": "rmse",
+        "axis_label": "RMSE"
+      }
+    },
+    {
+      "role": "conclusion",
+      "title": "结论与边界",
+      "claim": "该切分中含温度项模型 RMSE 更低；未测试显著性和跨条件推广。",
+      "source": {
+        "path": "material.md",
+        "quote": "只有一个数据切分。没有显著性检验或跨条件验证。"
+      }
+    }
+  ],
+  "source_mode": "agent_or_user_plan"
+}

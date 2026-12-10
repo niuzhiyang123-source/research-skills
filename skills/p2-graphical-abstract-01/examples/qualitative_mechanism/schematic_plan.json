@@ -1,0 +1,93 @@
+{
+  "title": "Synthetic activation record",
+  "subtitle": "Example only; qualitative evidence",
+  "status": "agent_reviewed_synthetic_example",
+  "layout": {
+    "width_mm": 200,
+    "height_mm": 126
+  },
+  "export": {
+    "dpi": 300
+  },
+  "panels": [
+    {
+      "role": "problem",
+      "title": "Problem",
+      "claim": "Inspect A and B",
+      "source": {
+        "path": "material.txt",
+        "quote": "inspect the stated A to B relationship"
+      }
+    },
+    {
+      "role": "method",
+      "title": "Method",
+      "claim": "Observe, then measure",
+      "source": {
+        "path": "material.txt",
+        "quote": "observe A, then measure B"
+      }
+    },
+    {
+      "role": "result",
+      "title": "Result",
+      "claim": "Activation stated; no effect size",
+      "source": {
+        "path": "material.txt",
+        "quote": "A activates B; no numerical effect size is supplied"
+      },
+      "visual": {
+        "entities": [
+          {
+            "id": "a",
+            "label": "A",
+            "kind": "protein",
+            "position": [
+              0.5,
+              0.22
+            ],
+            "source": {
+              "path": "material.txt",
+              "quote": "A activates B"
+            }
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "kind": "protein",
+            "position": [
+              0.5,
+              0.78
+            ],
+            "source": {
+              "path": "material.txt",
+              "quote": "A activates B"
+            }
+          }
+        ],
+        "relations": [
+          {
+            "source": "a",
+            "target": "b",
+            "relation": "activation",
+            "label": "activation",
+            "evidence": {
+              "path": "material.txt",
+              "quote": "A activates B"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "role": "conclusion",
+      "title": "Conclusion",
+      "claim": "Single synthetic record; no statistical or external validity claim.",
+      "source": {
+        "path": "material.txt",
+        "quote": "no statistical or external validity claim"
+      }
+    }
+  ],
+  "source_mode": "agent_or_user_plan"
+}

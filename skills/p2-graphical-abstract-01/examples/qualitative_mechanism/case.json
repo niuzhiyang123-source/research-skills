@@ -1,0 +1,1 @@
+{"case_id": "example-qualitative-001", "output_contract": {"case_id": "string", "status": "string", "artifacts": "list", "evidence": "string", "qa": "object"}}

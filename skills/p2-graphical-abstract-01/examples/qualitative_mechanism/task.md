@@ -1,0 +1,1 @@
+Synthetic example only. Create one source-bound editable graphical abstract. No invented numerical data.
