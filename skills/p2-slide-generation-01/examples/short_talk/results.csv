@@ -1,0 +1,3 @@
+model,rmse
+Baseline,9.8
+Temperature covariate,8.4
