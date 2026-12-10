@@ -5,6 +5,8 @@ description: Use when a task supplies tabular or measured data and asks for a pu
 
 # 科研数据图表生成与编辑
 
+公开作品来源见 [GitHub 核验说明](GITHUB_VERIFICATION.md)。需要核对公开链接且环境允许联网时，按说明读取 `GITHUB_URL.txt` 并匿名访问。
+
 把 `case.json` 与数据文件转成可投稿的多面板图：先推断并落盘 Figure Plan，再渲染 SVG/PDF/PNG，最后逐项自检并把结果回填 `output_contract`。不做统计检验，不补造缺失数据；每个图形元素都记到源表的行与列。
 
 ## 运行合同
