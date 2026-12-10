@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -470,9 +471,9 @@ def render_pptx(pptx_path: str, work_dir: str, output_root: str) -> Dict[str, An
     office = find_office()
     if not office:
         if os.name == "nt":
-            helper=str(Path(__file__).with_name("render_powerpoint.ps1"))
+            helper=str(Path(__file__).with_name("render_powerpoint.py"))
             try:
-                proc=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",helper,"-InputDeck",os.path.abspath(pptx_path),"-OutputDir",os.path.abspath(output_root)],capture_output=True,timeout=150)
+                proc=subprocess.run([sys.executable,"-B",helper,"--input-deck",os.path.abspath(pptx_path),"--output",os.path.abspath(output_root)],capture_output=True,timeout=150)
                 if proc.returncode == 0:
                     return json.loads(proc.stdout.decode("utf-8-sig",errors="replace"))
                 return {"renderer":"powerpoint","native_export":False,"error":proc.stderr.decode("utf-8",errors="replace")[-1500:]}

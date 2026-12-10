@@ -112,7 +112,7 @@ python -B scripts/run.py --input examples/short_talk \
 
 页级 `table` 可指定 `{"path":"results.csv","rows":[2,3],"columns":["model","rmse"]}`。rows 为含表头、从 1 开始的 CSV 逻辑记录行号；渲染后是 PowerPoint 原生可编辑单元格，保留原字符串，逐格来源和哈希进入 slide_evidence_map。不要把不同量纲改成同一指标，也不从表格自动推断显著性。
 
-原生导出支持现有 LibreOffice（SOFFICE_PATH）或 Windows 已安装 PowerPoint（随包 PowerShell COM 脚本）。Linux 不需要 PowerShell。环境 office-renderer 若有不同接口，先发现实际命令并使用它导出当前 PPTX，再更新 result 与预览检查。无可用原生工具时备用预览保持 partial；禁止把从计划另画的 PDF 说成 PPTX 导出。
+原生导出支持现有 LibreOffice（SOFFICE_PATH）或 Windows 已安装 PowerPoint（随包 `scripts/render_powerpoint.py`，仅 Windows 分支需要 pywin32）。Linux 不需要 pywin32。环境 office-renderer 若有不同接口，先发现实际命令并使用它导出当前 PPTX，再更新 result 与预览检查。无可用原生工具时备用预览保持 partial；禁止把从计划另画的 PDF 说成 PPTX 导出。
 
 ## 执行预算与依赖
 

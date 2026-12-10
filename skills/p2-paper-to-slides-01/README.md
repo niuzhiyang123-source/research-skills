@@ -44,7 +44,7 @@ python -B scripts/run.py --input examples/short_talk \
 
 ## 本版本接口与依赖
 
-Python 3.10+，python-pptx 1.0+、Pillow 10+、pypdf 4+，PyMuPDF 用于 PDF 预览检查。按环境允许方式安装：`python -m pip install python-pptx Pillow pypdf PyMuPDF`。本机 Office/LibreOffice 按实际状态发现，不自动安装。Windows PowerPoint 导出使用 scripts/render_powerpoint.ps1，无需 pywin32；Linux 使用已有 LibreOffice 或环境 office-renderer。
+Python 3.10+，python-pptx 1.0+、Pillow 10+、pypdf 4+，PyMuPDF 用于 PDF 预览检查。按环境允许方式安装：`python -m pip install python-pptx Pillow pypdf PyMuPDF`。本机 Office/LibreOffice 按实际状态发现，不自动安装。Windows PowerPoint 导出使用 `scripts/render_powerpoint.py`，另需 `python -m pip install pywin32`；Linux 使用已有 LibreOffice 或环境 office-renderer，不需要 pywin32。
 
 新建汇报的模板示范页不作为论文内容；--base-deck 才表示编辑已有演示，action=keep 保持原页。可选原生表格按 CSV 源单元读取，实际数据不格式化改写。根目录 GITHUB_VERIFICATION.md 给出公开作品核验步骤。
 
