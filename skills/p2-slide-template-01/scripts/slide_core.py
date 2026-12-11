@@ -87,29 +87,9 @@ def artifact(path: str, role: str, output_root: str) -> Dict[str, Any]:
             "sha256": sha256(path) if os.path.isfile(path) else None}
 
 
-def build_result(case_id: str, contract: Any, context: Dict[str, Any]) -> Dict[str, Any]:
-    result = {"case_id": case_id}
-    result.update(context)
-    field_names = list(contract) if isinstance(contract, dict) else [
-        v if isinstance(v, str) else next((v[k] for k in ("name", "key", "field", "id") if k in v), "")
-        for v in (contract or [])] if isinstance(contract, list) else []
-    hints = {"files": "artifacts", "source": "sources", "evidence": "evidence_map", "preview": "render", "version": "versions", "diff": "versions"}
-    unresolved = []
-    for name in field_names:
-        if not name or name in result:
-            continue
-        value = None
-        if name.lower() in hints:
-            value = result.get(hints[name.lower()])
-        result[name] = value
-        if value is None:
-            unresolved.append(name)
-    if unresolved:
-        if result.get("status") == "success":
-            result["status"] = "partial"
-        result["unresolved_fields"] = unresolved
-        result.setdefault("uncertainty", []).append("unresolved output_contract fields: %s" % ", ".join(unresolved))
-    return result
+def build_result(case_id, contract, context):
+    from format_rules import build_result as checked_result
+    return checked_result(case_id, contract, context)
 
 
 def text(value: Any) -> str:
@@ -186,26 +166,29 @@ def find_template(input_root: str, explicit: Optional[str] = None) -> Optional[s
 
 
 def select_layout(prs: Any, slide_plan: Dict[str, Any]) -> Any:
+    master_index=int(slide_plan.get('master_index',0))
+    if not 0<=master_index<len(prs.slide_masters):raise ValueError('Requested master index out of range')
+    layouts=prs.slide_masters[master_index].slide_layouts
     name = text(slide_plan.get("layout_name", ""))
     if name:
-        for layout in prs.slide_layouts:
+        for layout in layouts:
             if layout.name == name:
                 return layout
         raise ValueError("requested template layout is missing: " + name)
     if slide_plan.get("layout_index") is not None:
         index = int(slide_plan["layout_index"])
-        if 0 <= index < len(prs.slide_layouts):
-            return prs.slide_layouts[index]
+        if 0 <= index < len(layouts):
+            return layouts[index]
         raise ValueError("requested layout index is out of range")
     role = text(slide_plan.get("role", "")).lower()
     if role in {"title", "cover", "封面"}:
-        for layout in prs.slide_layouts:
+        for layout in layouts:
             if "title slide" in layout.name.lower() or "封面" in layout.name:
                 return layout
-    for layout in prs.slide_layouts:
+    for layout in layouts:
         if "title and content" in layout.name.lower() or "标题和内容" in layout.name:
             return layout
-    return prs.slide_layouts[min(1, len(prs.slide_layouts) - 1)]
+    return layouts[min(1, len(layouts) - 1)]
 
 
 def remove_generated_shapes(slide: Any) -> None:
@@ -392,7 +375,8 @@ def insert_source_table(slide, spec, root, theme):
     if not selected or any(type(r) is not int or r<2 or r>len(rows)+1 for r in selected):
         raise ValueError("invalid table source record indices")
     sx,sy=theme["_width"]/13.333,theme["_height"]/7.5
-    shape=slide.shapes.add_table(len(selected)+1,len(columns),Inches(6.7*sx),Inches(2*sy),Inches(5.7*sx),Inches(min(3.8,(len(selected)+1)*.65)*sy))
+    bx,by,bw,bh=theme.get('_visual_bounds',[6.7*sx,2*sy,5.7*sx,3.8*sy])
+    shape=slide.shapes.add_table(len(selected)+1,len(columns),Inches(bx),Inches(by),Inches(bw),Inches(min(bh,(len(selected)+1)*.65*sy)))
     shape.name="SGV_source_table"
     table=shape.table;cells=[]
     for c,key in enumerate(columns):
@@ -437,6 +421,9 @@ def build_deck(plan: Dict[str, Any], input_root: str, output_path: str,
         else:
             slide = prs.slides.add_slide(select_layout(prs, slide_plan))
         report = populate_slide(slide, slide_plan, input_root, theme, bool(template_path))
+        if plan.get('footer_policy'):
+            from native_adapt import footer
+            report['footers']=footer(slide,plan['footer_policy'],index+1)
         report["slide_index"] = index + 1
         report["slide_id"] = slide_plan["slide_id"]
         reports.append(report)
@@ -457,9 +444,16 @@ def template_report(path: str) -> Dict[str, Any]:
             placeholders.append({"index": shape.placeholder_format.idx, "type": str(shape.placeholder_format.type),
                                  "name": shape.name, "bounds_in": [round(v / 914400, 3) for v in (shape.left, shape.top, shape.width, shape.height)]})
         layouts.append({"index": idx, "name": layout.name, "placeholders": placeholders})
+    masters=[]
+    for master_index,master in enumerate(prs.slide_masters):
+        masters.append({'master_index':master_index,'part':str(master.part.partname),
+                        'layouts':[{'index':i,'name':layout.name,'part':str(layout.part.partname),
+                                    'placeholders':[{'idx':p.placeholder_format.idx,'type':str(p.placeholder_format.type),
+                                                     'bounds_in':[round(v/914400,3) for v in (p.left,p.top,p.width,p.height)]} for p in layout.placeholders]}
+                                   for i,layout in enumerate(master.slide_layouts)]})
     return {"path": path, "sha256": sha256(path), "width_in": prs.slide_width / 914400,
             "height_in": prs.slide_height / 914400, "slide_count": len(prs.slides),
-            "master_count": len(prs.slide_masters), "layouts": layouts}
+            "master_count": len(prs.slide_masters), "layouts": layouts, "masters":masters}
 
 
 def find_office() -> Optional[str]:
@@ -487,6 +481,12 @@ def render_pptx(pptx_path: str, work_dir: str, output_root: str) -> Dict[str, An
                 proc=subprocess.run([sys.executable,"-B",helper,"--input-deck",os.path.abspath(pptx_path),"--output",os.path.abspath(output_root)],capture_output=True,timeout=150)
                 if proc.returncode == 0:
                     return json.loads(proc.stdout.decode("utf-8-sig",errors="replace"))
+                try:
+                    report=json.loads(proc.stdout.decode('utf-8-sig',errors='replace'))
+                    report['returncode']=proc.returncode
+                    return report
+                except (ValueError,UnicodeError):
+                    pass
                 return {"renderer":"powerpoint","native_export":False,"error":proc.stderr.decode("utf-8",errors="replace")[-1500:]}
             except Exception as exc:
                 return {"renderer":"powerpoint","native_export":False,"error":str(exc)}

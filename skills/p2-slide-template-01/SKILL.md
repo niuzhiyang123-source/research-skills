@@ -13,7 +13,7 @@ description: Use when adapting an academic PPTX to a supplied master/layout/temp
 
 1. 逐条读原始 output_contract，记录文件名、字段、目标模板、原稿、页数、语言、时长与格式硬约束。
 2. 用下面的模板审计和 inspect_deck.py 读取真实对象、图表数据、备注及母版/layout/主题；保留源文件哈希。
-3. 将源内容显式映射到目标 layout 与占位符，完成每页来源定位和图表比例计划；内容变更须获任务授权。
+3. 有起始 deck 时优先用 --source-deck 做原生对象迁移，保留全文、表格原字符串、图表/工作簿、图片和备注；逐对象映射实际目标槽位。仅有论文时才用材料审阅后的内容计划生成。内容变更须由实际任务授权。
 4. 从目标模板生成源审内容计划，逐页检查，不因首页合规就声称全册合规。
 5. 原生 PPTX 导出 PDF/PNG，按 Validation 核对后按原合同回填 result.json；缺资料、槽位或导出时诚实 partial。
 
@@ -62,7 +62,7 @@ python -B scripts/run.py --input /input --template /input/template.pptx \
   --plan /app/work/deck_plan.json --output /app/output --work /app/work
 ```
 
-在同一母版体系内更新已有 deck 的某几页时，使用 `--template original.pptx --base-deck original.pptx --version v002`，完整计划中未改页标 action=keep。跨模板迁移时，先索引原稿并提取完整源内容计划，再 --template 目标模板生成；此时不传 --base-deck 原稿，否则会保留错误母版。逐页 diff 与 SHA-256 同新 deck 保存；未修改页面文本不被无故重写。
+在同一母版体系内更新已有 deck 的某几页时，使用 `--template original.pptx --base-deck original.pptx --version v002`，完整计划中未改页标 action=keep。跨模板迁移优先使用 --source-deck 原稿 --template 目标模板，按下节完整页序和对象映射迁移；此时不传 --base-deck 原稿，否则会保留错误母版。只有任务明确要求改写/重组科学叙事时才从源内容计划重新生成，逐项核对没有遗漏结论、图表或限制。逐页 diff 与 SHA-256 同新 deck 保存；未修改页面文本不被无故重写。
 
 处理规则：
 
@@ -84,7 +84,7 @@ QA 包括原通用文件/证据/导出检查，并额外检查：
 
 1. 原始 `slideMasters/slideLayouts/theme` XML 的 SHA-256 是否在产物中保持不变；
 2. 是否存在有效原 layout index，以及本册实际使用哪些原 layout；
-3. 显式字号是否低于阈值，源定位/图注的小字号例外单独报告。
+3. 实际显式及继承字号是否低于任务阈值，来源脚注例外单独报告；核对标题与内容交叠、实际请求 layout/槽位，而不是无条件声称映射成功。
 
 脚本报告只提供技术检查，不包含原生 Office 的视觉确认，也不认证任意模板的排版合理性。
 
@@ -126,10 +126,51 @@ python -B scripts/inspect_deck.py --source /input/source.pptx --output /app/work
 
 每页可选 `placeholder_map: {"title":0,"body":1,"visual":2}`，数值是目标 layout 的真实 placeholder idx，不是 layout index。角色必须占用不同槽位；找不到显式槽位则报错。有独立图像槽位时保持正文原框，图片在图像框内等比 contain，图注单独预留位置；不裁坐标轴或拉伸。
 
-跨模板迁移按 inventory 中完整文字、表格原字符串、图片哈希、原生 chart 数值与备注构建目标内容计划，逐项对照，必要时用原生 PPTX 工具保留图表/复杂组对象。不能把本工具未覆盖的 SmartArt/动画/复杂富文本扁平化后谎称全编辑；缺支撑能力明确部分交付及原件定位。inspect_deck 仅索引，不自动重写科研内容。
+跨模板迁移先读取 inventory，使用下面原生适配模式搬运全部原始对象；依据实际任务指定源页、目标 master/layout 和槽位，逐项对照完整文字、表格原字符串、图片哈希、原生 chart 数值与备注。不能把本工具未覆盖的 SmartArt/动画/复杂富文本扁平化后谎称全编辑；缺支撑能力明确部分交付及原件定位。inspect_deck 仅索引，不自动重写科研内容。
 
 ## 依赖与预算
 
 Python 3.10+、python-pptx、Pillow、pypdf、PyMuPDF；Windows 已有 PowerPoint 用 render_powerpoint.py 和 pywin32，Linux 用已有 LibreOffice/SOFFICE_PATH 或实际 office-renderer。缺工具不安装 Office，保留真实错误和 partial；所有必要代码随包，不要求其他本机 Skill。方法参考已下载 sci-presentations。
 
 平台900秒、64次模型请求；先保存可编辑稿和诚实状态，预留真实导出与整册检查时间。提交资源仅 UTF-8 文本，PPTX/PDF/PNG 在运行时生成。
+
+
+## 原稿 → 新模板：原生对象适配（v2）
+
+本模式适用于格式适配要求保留原稿内容的任务，不负责自行改写科学结论。先检查完整源稿和目标模板，运行 inspect_deck.py；template_report 的 masters 列出所有母版及各自 layout/placeholder。不能把第一套母版当成全部模板。
+
+```bash
+python -B scripts/run.py --input /input --source-deck /input/source.pptx \
+  --template /input/template.pptx --plan /app/work/adapt_plan.json \
+  --output /app/output --work /app/work
+```
+
+适配计划可按 templates/native_adapt.schema.json 检查，至少包含 slides，每页用 source_slide（1-based 原稿页号）、master_index（默认 0）、layout_index 或 layout_name、placeholder_map 指定目标。source_slide 默认顺序对应，原页序/页数默认完全保留，不能为了容易排版删掉后半册或负面结果。任务确实允许变更页序时才写 authorized_roster_change 并记录原因。
+
+```json
+{
+  "version":"v002",
+  "review":{"status":"reviewed","basis":"逐页读过实际原稿及适用论文/图表证据"},
+  "coverage":[{"requirement":"实际任务要求，不是笼统自评","status":"complete"}],
+  "slides":[{"source_slide":1,"master_index":0,"layout_index":1,
+    "placeholder_map":{"title":0,"body":1},
+    "object_map":{"7":{"placeholder_idx":2,"mode":"contain"}}}],
+  "format_rules":{"min_body_pt":16,"min_title_pt":24}
+}
+```
+
+上述是一页结构片段，实际 slides 必须覆盖整个原稿。object_map 的键是**原稿 shape_id**，placeholder_idx 是**目标真实槽位 idx**。mode=text 将源富文本放入目标文字占位符，保留段落、上下标和强调，采用目标继承字体；其他对象按比例放入槽位，图表仍是图表、表格仍是表格。没有逐对象映射时，将原内容整体等比适配到目标内容区，保留相对布局；若原布局不适合目标槽位，Agent 应依据原对象做显式映射，检查图表/图例是否可读，而不是仅接受自动摆放。
+
+可声明 content_bounds_in=[x,y,w,h] 作为缺占位符时的实际安全内容区；必须核对母版上的标识、装饰和留白，不能把它当任意覆盖页面的许可。正文/标题/图像角色不能共用同一个槽位。多母版必须明确 master_index，不能按近似名称任选。无匹配 layout/slot 明确报错。
+
+native_adapt.py 将图表及嵌入工作簿、图片、表格和组对象的 OOXML 及关系链复制到唯一部件名，保留可编辑性；改用目标真实 master/layout/theme。它核对全文（包括重复内容数量）、原表字符串、图表数值、图片哈希和原备注。复制的图表默认跟随实际目标主题，但仍须检查其字体、颜色和背景可读性。标题不可在格式模式下被静默改写。源文件/模板从不回写。
+
+footer_policy 可按实际任务声明 text、show_slide_number 及明确要求的 font_size_pt，使用目标版式/母版的原生页脚区域，不能靠每页硬编码新角标冒充继承。目标没有相应页脚槽时需显式适配并检查，不能宣称已显示。来源证据可以放备注/证据映射，避免与真实页脚互相覆盖。
+
+源页中需要删除的旧装饰必须明确 shape_id、原因，并由真实任务授权（authorized_content_omissions）；内容保全报告仍会列出缺项，Agent 须逐项确认并保留偏差，不能把删掉科研内容当布局优化。内部跨页超链接、源动画时间线等未完整覆盖的能力需明确适配或 partial；不得绕过错误、拆掉原生对象或扁平化截图后声称无损迁移。
+
+输出 adaptation_report.json 与 slide_evidence_map.json 逐页列出原页、原对象、目标对象、目标 layout、内容差异及来源哈希；源稿文字不是独立核实过的论文证据。若有实际论文/材料，仍逐页核对数字、图号和限制，evidence 引文由工具回查，不把原稿错误原封不动搬过来就称科学正确。原生 PowerPoint/LibreOffice 的 PDF/PNG 才是投映检查依据。
+
+审阅后填写 review.status=reviewed、覆盖题面的六类要素，并完成实际 output_contract。未知字段用 contract_values 明确指定真实类型和值，不能用名字猜类型。case_status=complete 必须同时满足内容、模板、可读性、真实导出和合同；未完字段、未核验来源或渲染异常保持 partial。工具不承诺官方得分或相对基础 Agent 的增益。
+
+方法复用及限制见 [REUSE.md](REUSE.md)。原 62 分提交包独立保留，不能把本地合成验证当成正式案例测评。

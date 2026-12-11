@@ -31,11 +31,20 @@ def audit_deck(plan: Dict[str, Any], input_root: str, deck_path: str, render: Di
     prs = Presentation(deck_path)
     before = Presentation(template)
 
-    assigned_names = [layout.name for layout in prs.slide_layouts]
-    selected = [s.get("layout_index") for s in plan.get("slides", [])]
-    invalid_slots = [idx for idx in selected if idx is not None and not 0 <= idx < len(prs.slide_layouts)]
+    assigned_names = [layout.name for master in prs.slide_masters for layout in master.slide_layouts]
+    invalid_slots=[]
+    for spec in plan.get('slides',[]):
+        master=spec.get('master_index',0);idx=spec.get('layout_index')
+        if not 0<=master<len(prs.slide_masters) or idx is not None and not 0<=idx<len(prs.slide_masters[master].slide_layouts):
+            invalid_slots.append({'master_index':master,'layout_index':idx})
     image_issues=[]
+    layout_issues=[]
     for i,spec in enumerate(plan.get('slides',[])):
+        if i<len(prs.slides) and ('layout_name' in spec or 'layout_index' in spec):
+            from slide_core import select_layout
+            expected=select_layout(prs,spec)
+            if prs.slides[i].slide_layout.part.partname!=expected.part.partname:
+                layout_issues.append({'slide':i+1,'expected':expected.name,'actual':prs.slides[i].slide_layout.name})
         visual=spec.get('visual')
         if visual:
             path=visual.get('asset_path','')
@@ -53,16 +62,24 @@ def audit_deck(plan: Dict[str, Any], input_root: str, deck_path: str, render: Di
                 for run in paragraph.runs:
                     if run.font.size and run.font.size.pt < (8 if shape.name == "SG_source" else (9 if shape.name == "SGV_caption" else 12)):
                         small_text.append({"slide": i, "shape": shape.name, "size_pt": run.font.size.pt})
+    footer_issues=[]
+    policy=plan.get('footer_policy',{})
+    for i,slide in enumerate(prs.slides,1):
+        if policy.get('text') and not any(s.name.startswith('TA_footer_FOOTER') and s.text==policy['text'] for s in slide.shapes if s.has_text_frame):
+            footer_issues.append({'slide':i,'missing':'target footer text'})
+        if policy.get('show_slide_number') and not any(s.name.startswith('TA_footer_SLIDE_NUMBER') and s.text==str(i) for s in slide.shapes if s.has_text_frame):
+            footer_issues.append({'slide':i,'missing':'target slide number'})
     return [
         {"name": "native_template_adaptation", "status": "fail" if changed or invalid_slots or image_issues else "pass",
          "original_master_layout_parts": len(original), "changed_master_parts": changed,
          "new_layout_parts": added, "invalid_slot_indices": invalid_slots,
          "visual_issues":image_issues,
          "template_path": template, "template_sha256": sha256(template), "before_slides": len(before.slides)},
-        {"name": "native_layout_mapping", "status": "pass",
+        {"name": "native_layout_mapping", "status": "fail" if layout_issues else "pass", "issues":layout_issues,
          "used_layouts": sorted(set(s.slide_layout.name for s in prs.slides)),
          "available_layouts": assigned_names,
          "note": "native layouts are used; source roles are checked separately"},
         {"name": "font_size_floor", "status": "fail" if small_text else "pass", "small_text": small_text,
          "note": "this checks explicit small run sizes; native rendering must confirm substituted font fitting"},
+        {'name':'requested_native_footer','status':'fail' if footer_issues else 'pass','issues':footer_issues},
     ]

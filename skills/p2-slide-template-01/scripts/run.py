@@ -51,6 +51,7 @@ def main() -> int:
     parser.add_argument("--work", default="/app/work")
     parser.add_argument("--plan", default=None)
     parser.add_argument("--template", default=None)
+    parser.add_argument("--source-deck",default=None,help="Preserve original native content while migrating to actual target template")
     parser.add_argument("--base-deck", default=None, help="original deck to preserve and diff when editing")
     parser.add_argument("--stage", choices=["plan", "render", "auto"], default="auto")
     parser.add_argument("--max-slides", type=int, default=8)
@@ -59,6 +60,13 @@ def main() -> int:
     parser.add_argument("--version", default="v001")
     parser.add_argument("--no-mirror", action="store_true")
     args = parser.parse_args()
+    if args.source_deck:
+        from adapt_workflow import execute
+        try:
+            return execute(args)
+        except Exception as exc:
+            meta=load_case(args.input)
+            return fail(args.output,meta["case_id"],meta["contract"],"native adaptation failed: "+str(exc))
     started = time.time()
     input_root = os.path.abspath(args.input)
     output_root = os.path.abspath(args.output)
@@ -150,6 +158,8 @@ def main() -> int:
     if os.path.isfile(os.path.join(os.path.dirname(__file__), "domain_rules.py")):
         from domain_rules import audit_deck
         checks.extend(audit_deck(plan, input_root, deck_path, render))
+    from format_rules import audit_format
+    checks.extend(audit_format(deck_path,plan))
     passed = sum(c["status"] == "pass" for c in checks)
     warned = sum(c["status"] == "warn" for c in checks)
     failed = sum(c["status"] == "fail" for c in checks)
@@ -205,7 +215,8 @@ def main() -> int:
             "export_render": {"native": bool(render.get("native_export")), "preview": bool(render.get("preview_pdf"))},
         },
     }
-    result = build_result(meta["case_id"], meta["contract"], context)
+    from format_rules import build_result as checked_result
+    result = checked_result(meta["case_id"], meta["contract"], context,plan.get('contract_values'))
     result_path = os.path.join(output_root, "result.json")
     write_json(result_path, result)
     manifest_path = os.path.join(output_root, "run_manifest.json")

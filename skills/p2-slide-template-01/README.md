@@ -45,3 +45,10 @@ python -B scripts/run.py --input <该输入目录> --template <该输入目录>/
 本地通过自造 PPTX 模板执行了实际母版/布局检查；输出 detail 见 `qa_report.json`，不以文本自述补充平台分数。
 
 本版本复用已验证的 Python 原生导出、来源与模板组件；支持 placeholder_map 显式槽位和 inspect_deck.py 实际对象索引。跨模板迁移不将原稿作为 --base-deck，避免保留旧母版。Windows pywin32 为可选依赖；Linux 用现有 LibreOffice/office-renderer。公开核验入口 GITHUB_VERIFICATION.md。
+
+
+## v2 原稿原生适配
+
+有原 PPTX 时：run.py --input /input --source-deck /input/source.pptx --template /input/template.pptx --plan /app/work/adapt_plan.json --output /app/output --work /app/work。
+
+原页完整映射，显式 master_index/layout_index/placeholder_map；object_map 以源 shape_id 对应目标 placeholder_idx，可保留原生图表及其工作簿、表格、图片和备注。native_adapt.py 负责原生对象关系链和唯一部件名，format_rules.py 检查继承字号、槽位、标题交叠和合同类型。支持范围、复杂对象限制及示例计划见 SKILL.md；原生动画/跨页超链接需实际适配，不能虚报支持。所有源稿、模板和运行二进制均留在工作/输出目录，不进入提交包。

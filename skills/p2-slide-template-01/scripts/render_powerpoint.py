@@ -28,7 +28,7 @@ def render(input_deck: str, output_dir: str) -> dict:
         deck = app.Presentations.Open(str(source), -1, 0, 0)
         pdf = output / (source.stem + ".pdf")
         deck.SaveAs(str(pdf), 32)
-        images, overflow, fonts = [], [], set()
+        images, overflow, fonts, typography = [], [], set(), []
         height = round(1920 * deck.PageSetup.SlideHeight / deck.PageSetup.SlideWidth)
         for slide in deck.Slides:
             path = output / ("slide_%02d.png" % slide.SlideIndex)
@@ -39,6 +39,12 @@ def render(input_deck: str, output_dir: str) -> dict:
                     continue
                 text_range = shape.TextFrame2.TextRange
                 fonts.add(str(text_range.Font.Name))
+                try:
+                    size=float(text_range.Font.Size)
+                    typography.append({'slide':slide.SlideIndex,'shape':shape.Name,'size_pt':size if size>0 else None,
+                                       'font':str(text_range.Font.Name),'text_chars':len(str(text_range.Text))})
+                except Exception:
+                    typography.append({'slide':slide.SlideIndex,'shape':shape.Name,'size_pt':None,'reason':'mixed/unavailable native font size'})
                 if (text_range.BoundTop < shape.Top - 2
                     or text_range.BoundLeft < shape.Left - 2
                     or text_range.BoundTop + text_range.BoundHeight > shape.Top + shape.Height + 2
@@ -47,7 +53,7 @@ def render(input_deck: str, output_dir: str) -> dict:
         return {"renderer": "powerpoint", "native_export": True, "pdf": str(pdf),
                 "preview_png": images, "slide_count": deck.Slides.Count,
                 "text_overflow": overflow, "fonts": sorted(fonts),
-                "renderer_version": str(app.Version)}
+                "renderer_version": str(app.Version), "actual_typography":typography}
     finally:
         try:
             if deck is not None:
