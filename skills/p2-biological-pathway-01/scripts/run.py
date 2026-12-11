@@ -1,237 +1,126 @@
-"""Run a source-bound scientific schematic from plan or task materials.
-
-Examples:
-    python scripts/run.py --input /input --output /app/output --plan /app/work/plan.json
-    python scripts/run.py --input examples/simple_workflow --output /tmp/out --auto-plan
-    python scripts/run.py --edit /app/work/fig1.svg --set '旧标签=新标签' --output /app/output
-
-The agent-facing contract is in SKILL.md. In full auto mode, draft extraction
-creates a review plan first, then uses it; scientific interpretations can be
-replaced with a richer verified plan without altering rendering code.
-"""
-
-from __future__ import annotations
-
+"""Source-bound pathway CLI. Work and output are separate from read-only input."""
 import argparse
+import copy
 import json
-import os
-import platform
-import shutil
-import subprocess
+from pathlib import Path
 import sys
 import time
-from pathlib import Path
-from typing import Any, Dict, List, Optional
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from schematic_core import (  # noqa
-    artifact, build_result, check_exports, check_sources, configure_matplotlib,
-    iter_files, load_case, render_svg, self_check, sha256_file, update_source_svg,
-    validate_plan, write_json,
-)
-from build_plan import infer, task_text, text_sources  # noqa
-from bio_rules import check_biological_plan  # noqa
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except Exception:
-    pass
+from schematic_core import load_case, write_json, artifact
+from build_plan import infer, task_text, text_sources
+from bio_rules import check_biological_plan
+from pathway_io import apply_data, build_result, check_sources, digest, edit_svg, export_edited_svg, check_edit_exports
+from pathway_render import render, check_exports
 
 
-def mirror(paths: List[str], output_root: str) -> Optional[str]:
-    parent = os.path.dirname(output_root.rstrip("/\\"))
-    sibling = os.path.join(parent, "outputs")
-    if os.path.abspath(sibling) == os.path.abspath(output_root):
-        return None
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--input',default='/input');p.add_argument('--output',default='/app/output')
+    p.add_argument('--work',default='/app/work');p.add_argument('--plan')
+    p.add_argument('--stage',choices=['plan','render','auto'],default='auto')
+    p.add_argument('--id',default='fig1');p.add_argument('--edit');p.add_argument('--set',action='append',default=[])
+    p.add_argument('--patch',help='JSON list of source-bound ID-targeted SVG set/remove patches')
+    p.add_argument('--edit-review',help='Source-bound review JSON after inspecting edit and preview')
+    p.add_argument('--contract-values',help='JSON object of explicit values for actual contract fields')
+    p.add_argument('--no-mirror',action='store_true',help='Compatibility option; outputs are never mirrored')
+    p.add_argument('--auto-plan',action='store_true',help='Draft only; never invent mechanism edges')
+    args=p.parse_args();start=time.time()
+    output=Path(args.output).resolve();work=Path(args.work).resolve();input_root=Path(args.input).resolve()
+    if output.is_relative_to(input_root) or work.is_relative_to(input_root):
+        p.error('Work/output must be outside read-only input')
+    output.mkdir(parents=True,exist_ok=True);work.mkdir(parents=True,exist_ok=True)
+    meta=load_case(str(input_root));case_id=meta['case_id']
+    explicit=json.loads(Path(args.contract_values).read_text(encoding='utf-8-sig')) if args.contract_values else {}
+    ctx={'status':'partial','case_status':'incomplete','artifacts':[],'sources':[], 'uncertainty':[], 'changes':[]}
+    checks=[]
     try:
-        os.makedirs(sibling, exist_ok=True)
-        for path in paths:
-            if not os.path.isfile(path):
-                continue
-            shutil.copyfile(path, os.path.join(sibling, os.path.basename(path)))
-        return sibling
-    except Exception:
-        return None
-
-
-def write_failure(output_root: str, case_id: str, contract: Any, message: str) -> None:
-    result = build_result(case_id, contract, {
-        "status": "failed", "summary": message, "artifacts": [],
-        "sources": [], "uncertainty": [message], "limitations": ["no usable scientific material or plan"],
-        "changes": [], "qa": {"failed": 1}, "figure": {"elements": 0, "relations": 0},
-    })
-    write_json(os.path.join(output_root, "result.json"), result)
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", default="/input")
-    parser.add_argument("--output", default="/app/output")
-    parser.add_argument("--work", default="/app/work")
-    parser.add_argument("--plan", default=None)
-    parser.add_argument("--auto-plan", action="store_true")
-    parser.add_argument("--stage", choices=["plan", "render", "auto"], default="auto")
-    parser.add_argument("--id", default="fig1")
-    parser.add_argument("--edit", default=None, help="SVG path for exact editable text replacement")
-    parser.add_argument("--set", action="append", default=[], help="OLD=NEW, repeat for each label")
-    parser.add_argument("--title", default="")
-    parser.add_argument("--width", type=float, default=None)
-    parser.add_argument("--height", type=float, default=None)
-    parser.add_argument("--orientation", choices=["horizontal", "vertical"], default=None)
-    parser.add_argument("--dpi", type=int, default=None)
-    parser.add_argument("--no-mirror", action="store_true")
-    args = parser.parse_args()
-    start = time.time()
-    os.makedirs(args.output, exist_ok=True)
-    os.makedirs(args.work, exist_ok=True)
-    input_root = os.path.abspath(args.input)
-    output_root = os.path.abspath(args.output)
-
-    if args.edit:
-        if not os.path.isfile(args.edit):
-            print(json.dumps({"status": "failed", "error": "editable SVG not found"}, ensure_ascii=False))
-            return 2
-        changes = {}
-        for value in args.set:
-            if "=" not in value:
-                continue
-            old, new = value.split("=", 1)
-            changes[old] = new
-        if not changes:
-            print(json.dumps({"status": "failed", "error": "no --set OLD=NEW edits given"}, ensure_ascii=False))
-            return 2
-        out_svg = os.path.join(output_root, "edited_fig1.svg")
-        if os.path.realpath(args.edit) == os.path.realpath(out_svg):
-            parser.error("Edited output must differ from the original SVG")
-        shutil.copyfile(args.edit, out_svg)
-        updated = update_source_svg(out_svg, changes)
-        write_json(os.path.join(output_root, "edit_map.json"), updated)
-        edit_meta = load_case(input_root)
-        log = {"status": "partial", "case_id": edit_meta["case_id"],
-               "changes": updated["changed"], "uncertainty": ["missing labels: %s" % ", ".join(updated["missing"])] if updated["missing"] else [],
-               "artifacts": [artifact(out_svg, "editable_source", output_root)]}
-        log["limitations"] = ["SVG labels edited; regenerate required exports and verify the case contract."]
-        write_json(os.path.join(output_root, "result.json"), build_result(edit_meta["case_id"], edit_meta["contract"], log))
-        print(json.dumps(log, ensure_ascii=False, indent=2))
-        return 0 if not updated["missing"] else 1
-
-    meta = load_case(input_root)
-    text, task_path = task_text(input_root)
-    plan_path = args.plan or os.path.join(args.work, "schematic_plan.json")
-    if args.plan and os.path.isfile(args.plan):
-        plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-        source_mode = "agent_or_user_plan"
-    else:
-        files = text_sources(input_root)
-        plan = infer(args.title, text, files, input_root)
-        source_mode = "deterministic_draft"
-        if not plan["entities"]:
-            write_json(plan_path, plan)
-            message = "; ".join(plan.get("material_warnings", [])) or "no extractable scientific entity"
-            write_failure(output_root, meta["case_id"], meta["contract"], message)
-            return 2
-        # An auto draft is never represented as verified scientific truth.
-        plan.setdefault("status", "draft_from_material")
-        write_json(plan_path, plan)
-    if args.title:
-        plan["title"] = args.title
-    plan.setdefault("layout", {})
-    if args.width:
-        plan["layout"]["width_mm"] = args.width
-    if args.height:
-        plan["layout"]["height_mm"] = args.height
-    if args.orientation:
-        plan["layout"]["orientation"] = args.orientation
-    plan.setdefault("export", {})
-    if args.dpi:
-        plan["export"]["dpi"] = args.dpi
-    plan["source_mode"] = source_mode
-    validation = validate_plan(plan, require_sources=True)
-    if not args.plan or not os.path.isfile(args.plan):
-        write_json(plan_path, plan)
-    print(json.dumps({"stage": "plan", "plan": plan_path, "validation": validation}, ensure_ascii=False))
-    if args.stage == "plan":
-        return 0 if validation["valid"] else 2
-    if not validation["valid"]:
-        write_failure(output_root, meta["case_id"], meta["contract"], "invalid schematic plan: " + str(validation["issues"]))
-        return 2
-
-    figure_dir = os.path.join(output_root, "figures")
-    try:
-        rendered = render_svg(plan, figure_dir, args.id)
+        if args.edit:
+            changes={}
+            for value in args.set:
+                old,new=value.split('=',1);changes[old]=new
+            patches=json.loads(Path(args.patch).read_text(encoding='utf-8-sig')) if args.patch else []
+            if not changes and not patches: raise ValueError('Require --set OLD=NEW or --patch JSON')
+            for patch in patches:
+                source_check=check_sources({'entities':[{'id':patch['id'],'source':patch.get('evidence',{})}]},str(input_root))
+                if source_check['status']!='pass': raise ValueError('Patch evidence is not verified: '+str(source_check['issues']))
+            edited=output/'edited_fig1.svg'
+            original=digest(args.edit)
+            ctx.update(edit_svg(args.edit,edited,changes,patches))
+            ctx['sources']=[{'path':str(args.edit),'sha256':original}]
+            ctx['artifacts']=[artifact(str(edited),'editable_source',str(output))]
+            try:
+                files=export_edited_svg(edited)
+                checks=[check_edit_exports(files)]
+                ctx['artifacts']=[artifact(v,'editable_source' if k=='svg' else 'export_'+k,str(output)) for k,v in files.items()]
+                # Source-preserving edit remains incomplete until scientific/task review.
+                ctx['uncertainty'].append('Inspect edited preview, verify scientific edit and actual output contract; SVG geometry/IDs preserved.')
+                ctx['export_status']='complete'
+                if args.edit_review:
+                    review=json.loads(Path(args.edit_review).read_text(encoding='utf-8-sig'))
+                    if review.get('status')=='reviewed' and review.get('original_sha256')==original and review.get('changes')==ctx['changes'] and review.get('coverage') and all(c.get('status')=='complete' for c in review['coverage']) and all(c['status']=='pass' for c in checks):
+                        ctx['status']='success';ctx['uncertainty']=[];ctx['coverage']=review['coverage']
+                    else:
+                        ctx['uncertainty'].append('Edit review does not match original hash/actual changes/coverage')
+            except Exception as exc:
+                ctx['uncertainty'].append('SVG saved; required PDF/PNG export incomplete: '+str(exc))
+                ctx['export_status']='partial'
+            if digest(args.edit)!=original: raise ValueError('Original SVG unexpectedly changed')
+            ctx['uncertainty'] += [str(i) for c in checks for i in c.get('issues',[])]
+            write_json(str(output/'edit_map.json'),{k:v for k,v in ctx.items() if k in {'changes','original_sha256','edited_sha256'}})
+        else:
+            if args.plan:
+                plan=json.loads(Path(args.plan).read_text(encoding='utf-8-sig'))
+            else:
+                task,_=task_text(str(input_root));plan=infer('',task,text_sources(str(input_root)),str(input_root))
+                plan['status']='draft_from_material'
+                write_json(str(work/'schematic_plan.json'),plan)
+            # Preserve input plan bytes: mappings and resolved anchors belong in output copy.
+            plan=copy.deepcopy(plan)
+            bio=check_biological_plan(plan);source=check_sources(plan,str(input_root))
+            checks=[bio,source]
+            write_json(str(output/'qa_report.json'),{'checks':checks})
+            if args.stage=='plan':
+                print(json.dumps({'checks':checks},ensure_ascii=False))
+                return 1 if any(c['status']=='fail' for c in checks) else 0
+            if bio['status']=='fail': raise ValueError('Invalid biological structure: '+str(bio['issues']))
+            if not args.plan or plan.get('status')=='draft_from_material':
+                raise ValueError('Draft saved for source reading; supply reviewed biological plan before rendering')
+            plan=apply_data(plan,str(input_root))
+            rendered=render(plan,output/'figures',args.id)
+            checks+=check_exports(rendered,plan)
+            ctx['sources']=source.get('verified',[])
+            ctx['uncertainty']=[str(i) for c in checks for i in c.get('issues',[])]+bio['review_gaps']+plan.get('uncertainty',[])
+            reviewed=plan.get('review',{}).get('status')=='reviewed'
+            coverage=plan.get('coverage',[])
+            if not reviewed:ctx['uncertainty'].append('Source-based scientific review not recorded')
+            if not coverage or any(x.get('status')!='complete' for x in coverage):
+                ctx['uncertainty'].append('Actual workorder coverage not complete')
+            good=all(c['status']=='pass' for c in checks) and reviewed and bool(coverage) and not ctx['uncertainty']
+            ctx['status']='success' if good else 'partial'
+            ctx['parse']={'status':'ok' if source['status']=='pass' else 'partial'}
+            ctx['export_status']='complete' if all(c['status']=='pass' for c in checks[2:]) else 'partial'
+            ctx['summary']=plan.get('summary','Source-bound biological pathway figure; inspect evidence and QA.')
+            ctx['changes']=plan.get('changes',[]);ctx['coverage']=coverage
+            ctx['nomenclature_notes']=bio['nomenclature_warnings']
+            ctx['figure']={'elements':len(rendered['elements']),'relations':len(rendered['relations'])}
+            write_json(str(output/'schematic_plan.json'),plan)
+            write_json(str(output/'figure_map.json'),{'case_id':case_id,**rendered})
+            ctx['artifacts']=[artifact(v,'editable_source' if k=='svg' else 'export_'+k,str(output)) for k,v in rendered['files'].items()]
+            ctx['artifacts'] += [artifact(str(output/name),role,str(output)) for name,role in [('schematic_plan.json','plan'),('figure_map.json','source_map'),('qa_report.json','qa')]]
+            explicit={**plan.get('contract_values',{}),**explicit}
     except Exception as exc:
-        write_failure(output_root, meta["case_id"], meta["contract"], "render failed: %s" % exc)
-        print("render error: %s" % exc, file=sys.stderr)
-        return 1
-    biological_audit = check_biological_plan(plan)
-    if biological_audit["status"] == "fail":
-        write_failure(output_root, meta["case_id"], meta["contract"], "no biological entities declared or invalid pathway structure")
-        return 2
-    checks = [check_sources(plan, input_root), biological_audit] + check_exports(rendered, plan)
-    passed = sum(c["status"] == "pass" for c in checks)
-    warned = sum(c["status"] == "warn" for c in checks)
-    failed = sum(c["status"] == "fail" for c in checks)
-    qa_path = os.path.join(output_root, "qa_report.json")
-    evidence_path = os.path.join(output_root, "figure_map.json")
-    plan_copy = os.path.join(output_root, "schematic_plan.json")
-    write_json(plan_copy, plan)
-    write_json(evidence_path, {"case_id": meta["case_id"], "figure_id": args.id,
-                               "elements": rendered["elements"], "relations": rendered["relations"],
-                               "source_mode": source_mode,
-                               "provenance": "one source locator and hash per entity where available"})
-    write_json(qa_path, {"checks": checks, "passed": passed, "warned": warned, "failed": failed,
-                         "validation": validation, "plan_status": plan.get("status")})
-    artifacts = [
-        artifact(rendered["files"]["svg"], "editable_source", output_root),
-        artifact(rendered["files"]["pdf"], "export_pdf", output_root),
-        artifact(rendered["files"]["png"], "export_png", output_root),
-        artifact(plan_copy, "schematic_plan", output_root),
-        artifact(evidence_path, "source_map", output_root),
-        artifact(qa_path, "qa_report", output_root),
-    ]
-    uncertainties = [w["message"] for w in validation.get("warnings", [])]
-    uncertainties.extend(issue for c in checks for issue in c.get("issues", []))
-    if source_mode == "deterministic_draft":
-        uncertainties.append("draft extraction is not a verified causal interpretation; revise plan sources and edges for publication")
-    if rendered["font"].get("missing_cjk"):
-        uncertainties.append("required CJK font unavailable; labels may be unreadable")
-    context = {
-        "case_id": meta["case_id"],
-        "status": "partial" if failed or warned or plan.get("status", "").startswith("draft") else "success",
-        "summary": "%d entities, %d relations; %d/%d export and source checks pass" % (len(plan["entities"]), len(plan.get("relations", [])), passed, len(checks)),
-        "artifacts": artifacts,
-        "figure": {"id": args.id, "plan": os.path.basename(plan_copy), "source_map": os.path.basename(evidence_path),
-                   "size_mm": rendered["dimensions"], "elements": len(rendered["elements"]),
-                   "relations": len(rendered["relations"]), "font": rendered["font"]["font"]},
-        "sources": plan.get("source_files", []),
-        "evidence": evidence_path,
-        "uncertainty": sorted(set(uncertainties)),
-        "limitations": ["schematic entities and relations are only as accurate as source-bound plan", "no missing scientific values were fabricated"],
-        "changes": ["created source-bound plan and deterministic layout", "exported SVG text, PDF and PNG from same figure",
-                    "validated entities, relations, source locators and exports"],
-        "qa": {"passed": passed, "warned": warned, "failed": failed, "report": os.path.basename(qa_path), "issues": validation.get("issues", [])},
-        "self_check": self_check(validation, rendered, checks),
-    }
-    result = build_result(meta["case_id"], meta["contract"], context)
-    write_json(os.path.join(output_root, "result.json"), result)
-    manifest = {"case_id": meta["case_id"], "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start)),
-                "duration_s": round(time.time() - start, 2), "python": sys.version.split()[0], "platform": platform.platform(),
-                "mode": source_mode, "plan": plan_path, "artifacts": artifacts, "input_task": task_path,
-                "source_files": [sha256_file(p) for p in iter_files(input_root) if os.path.isfile(p)][:30]}
-    write_json(os.path.join(output_root, "run_manifest.json"), manifest)
-    if not args.no_mirror:
-        paths = [os.path.join(output_root, name) for name in ["result.json", "figure_map.json", "qa_report.json", "schematic_plan.json", "run_manifest.json"]] + list(rendered["files"].values())
-        mirrored = mirror(paths, output_root)
-        if mirrored:
-            print("mirrored files to %s" % mirrored)
-    print("checks: %d pass, %d warn, %d fail" % (passed, warned, failed))
-    for check in checks:
-        if check["status"] != "pass":
-            print("  %s: %s" % (check["name"], json.dumps(check, ensure_ascii=False)))
-    print("outputs: %s" % output_root)
-    return 1 if failed else 0
+        ctx['status']='failed';ctx['uncertainty'].append(str(exc))
+    write_json(str(output/'qa_report.json'),{'checks':checks,'scope':'Technical/source checks; scientific review remains source-dependent'})
+    ctx['verification']={c['name']:c['status'] for c in checks}
+    ctx['qa']={'report':'qa_report.json','checks':ctx['verification'],'passed':sum(c['status']=='pass' for c in checks),'failed':sum(c['status']=='fail' for c in checks)}
+    result=build_result(case_id,meta['contract'],ctx,explicit)
+    write_json(str(output/'result.json'),result)
+    write_json(str(output/'run_manifest.json'),{'case_id':case_id,'duration_s':round(time.time()-start,3),
+               'skill_version':'2.0','input_root':str(input_root),'plan_sha256':digest(args.plan) if args.plan else None,
+               'artifacts':[{**a,'sha256':digest(output/a['path'])} for a in ctx['artifacts'] if (output/a['path']).is_file()]})
+    print(json.dumps({'status':result['status'],'case_status':result['case_status'], 'checks':result['verification'],
+                      'uncertainty':result['uncertainty'],'contract':result['contract_validation']},ensure_ascii=False))
+    return 1 if result['status']=='failed' else 0
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     raise SystemExit(main())

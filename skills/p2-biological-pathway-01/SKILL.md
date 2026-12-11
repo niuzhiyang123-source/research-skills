@@ -1,113 +1,88 @@
 ---
 name: biological-pathway-figure
-description: Use when biological source material must become an editable mechanism/pathway figure with source-bound entities, interaction semantics, compartment placement, data mapping and SVG/PDF/PNG exports.
+description: Create and edit source-bound biological mechanism/pathway figures with typed interactions, compartment constraints, evidence maps, quantitative legends, editable SVG and real PDF/PNG exports. Use for 生物机制图、通路图、跨膜转运和机制图局部编辑.
 ---
 
-# 生物机制图与通路图
+# 生物机制与通路图
 
-将真实生物材料拆为**实体—关系—位置—数据编码**的源图式，再生成可编辑 SVG、矢量 PDF 和高分辨率 PNG。每条机制箭头与区室先回到材料，不靠常见通路图像装饰补全。
+先逐条读实际 `output_contract`，列出确切字段、类型、文件名、尺寸和编辑范围，再读材料。目标是交付正确、完整、能回查和修改的机制图；不能把导出成功当成科学任务完成。
 
-## 输入、工作空间与交付
+## Workflow
 
-在 `/skills/weekly-skill/` 运行。读取 `/input/case.json`、`task.md`、论文、实际源表和图稿，工作于 `/app/work`，最终图稿写入 `/app/output` 与 `/app/outputs`。`result.json` 保留全部 `output_contract` 字段与 `case_id`，文件缺项和不确定名称如实记录。
+### 1. 读实际输入，建立覆盖表
 
-```text
-figures/fig1.svg        实体/文字/边/分区均保留稳定语义 gid，真正可编辑
-figures/fig1.pdf        文字可检索、Type 42 字体
-figures/fig1.png        300 dpi 或指定高分辨率
-schematic_plan.json     独立源图式与版本
-figure_map.json         节点、边、区室、数值坐标与来源
-qa_report.json          来源、图形语义、SVG/PDF/PNG、布局检查
-run_manifest.json       原文件哈希和真实运行记录
-result.json             合同回填及实际状态
-```
+安装路径 `/skills/weekly-skill`；输入 `/input/case.json`、`task.md` 和材料实物；工作 `/app/work`；最终文件 `/app/output`。先运行 `python -B scripts/doctor.py --input /input --output /app/output` 核对环境。依赖、图式及边界见 [README.md](README.md) 和 [biological_extensions.md](templates/biological_extensions.md)。
 
-## 1. 先审源材料，不要直接猜通路
+打开所有与任务有关的正文、图注、图和源表，不按文件名或疾病标签猜通路。已有 SVG/源图先复制并保存哈希；局部编辑优先改原图，不重新画一张相似图替代。建立 `coverage`：每条实际要求对应实体/边/图例/文件及完成状态，不能只覆盖摘要或第一条信号链。
 
-```bash
-python -B scripts/build_plan.py --input /input --output /app/work/schematic_plan.json --require-sources
-```
+### 2. 从材料建立实体和原子机制断言
 
-候选计划只可协助定位。Agent 必须打开 PDF/图/表，实际阅读 gene/protein/receptor/complex/cell 的语境与物种，确认同义名、旧名和复合物成员。没有可靠官方标识时，`standard_id` 留空将被列为命名缺项；不能编造 UniProt/Entrez ID。仅在材料支持的语境下区分基因与蛋白，基因文本以斜体输出。
+Agent 负责科学阅读，脚本负责可重复布局、导出和核验。可运行 `python -B scripts/build_plan.py --input /input --output /app/work/draft.json --require-sources` 辅助定位；它只产候选，不会把文字顺序推断成因果边。不要直接提交草稿。
 
-对每个实体保留 `source = {path,locator,quote}`，每条边保留 `evidence = {path,locator,quote}`；短引文必须与原文可回看，页码/行号与哈希分别保存。已有计数、置信度、证据强度若上图，应来自明确文件/行/列。相关领域权威引用仅在真实检索确认后才能补入来源表，不从记忆里补 DOI。
+每个实体记录稳定 `id`、`label`、`kind`、物种、同义名、分子身份 `identity`、状态 `state` 和来源。区分基因/蛋白、家族/成员、复合物/组分、细胞/区室；同名不自动合并。数据库 ID 仅用材料明确报告或真实核对的标识，缺失可保持未知，不编造 ID。跨区室出现的同一分子用相同 identity、不同位置状态节点；转运不能自动改变磷酸化状态。
 
-## 2. 编写机制图式
+每条边只表达一个机制断言，记录 source、target、relation、evidence、conditions、evidence_type。逐条回读最小充分片段，核对主体、作用、方向、否定、物种和实验条件；结合/共现不等于激活，相关不等于因果，综述引述不等于本研究实测。冲突条件分开记录，假说/推断使用 `certainty="uncertain"`，保留推导依据。确认后写 `review={supports_relation:true,supports_direction:true}`，不得为通过检查盲填 true。
 
-基础字段见 [plan.schema.json](templates/plan.schema.json)；本题的生物扩展见 [biological_extensions.md](templates/biological_extensions.md)。
+每个实体、边和区室的来源为 `{path,quote,page|lines|pointer}`。PDF 使用实际 1-based 页码，文本用 1-based 行范围，JSON 用实际 JSON Pointer。必须是真实逐字短引；未写文本行范围时工具会据精确引文定位。脚本核对选中页/段、原文及文件哈希；引文命中仍不证明机制正确，Agent 必须审查语义。
 
-### 实体与相互作用
+### 3. 定作用端点、区室和真实数据映射
 
-实体类型为 `gene/protein/complex/cell/receptor`，也可按真实对象用 `cell` 等；化合物或条件用 `entity`，不要用 Proteins 伪装小分子。名称大小写、同义名和物种与源一致。
+- activation：实线箭头；inhibition：红线 T 端；binding/association：无方向点线；phosphorylation：明确受修饰对象和 +P；ubiquitination：点划箭头；translocation：蓝虚线箭头；transcription/recruitment/conversion 按材料定义。
+- **反馈是 role，不是作用类型**：负反馈写 `relation=inhibition, role=feedback`，保留 T 端并用曲线；正反馈保留 activation。不能用普通反馈箭头抹掉作用正负。无方向证据不补箭头。
+- `groups` 用稳定 id、kind=compartment/membrane、members、region 和来源。分区应匹配胞外—膜—胞质—核等实际定位；受体跨膜，普通蛋白完整位于声明区室，转运两端必须是实际存在的不同区室且包含相应状态节点。不要凭常识添加材料未支持的核内副本。
+- 优先指定源审核后的 position、区室 region 和必要 curvature；未指定时使用 NetworkX 强连通分量/层级和区室约束布局。图算法只辅助排版，不创造生物关系。复杂图可分面板，不能删掉任务要求的分支或反馈来避免拥挤。
+- 定性图不虚构表达量、p 值、置信度。实际 CSV/TSV 数据通过 data_mappings 的 path/row/field/row_key 绑定 text、color、size、width；域和单位显式一致，row=首条数据记录为 1，不含表头。工具读取实际值并绘制色条/编码说明，不接受只写 renderer_implemented 的元数据。其他源表用环境已有解析工具显式适配，保留原表行列来源，不能冒充本适配器支持。
 
-| 图中语义 | `relation` 与真实绘制 |
-| --- | --- |
-| 激活 | `activation`，灰实线箭头 |
-| 抑制 | `inhibition`，红实线 + T 端；不是普通箭头 |
-| 结合 | `binding`，绿点线，不写成生化反应产物 |
-| 磷酸化 | `phosphorylation`，红箭头，材料明确时标注 `+P` |
-| 泛素化 | `ubiquitination`，紫点划箭头 |
-| 跨区室转运 | `translocation`，蓝虚线箭头，需 `compartment_from/to` |
-| 反馈/非因果关联 | `feedback` / `association`，与激活方向分开 |
+### 4. 保存计划并实际渲染
 
-`binding/association` 不应自动转为 activation。促进、结合、募集、修饰、改构、转运分别按材料事实判断；直接证据与综述推测的强度不同，未知方向不要用漂亮箭头短路。
-
-### 区室与布局
-
-默认拓扑排布可承载线性、分支和反馈。对跨膜/多区室机制，额外写：
-
-- `entity.position = {x_mm,y_mm}`，节点中心由源审核计划指定，不用源代码中任何分子实体坐标的固定案例答案。
-- `groups` 中使用 `kind=compartment/membrane`、`label`、`members`、`region={x_mm,y_mm,width_mm,height_mm}` 和所需 `orientation`。每组均有 `source`。
-- `translocation` 明确来自哪个区室、到哪个区室。脚本检查中心不出声明分区，转运两端必须明确且不相同；坐标数据来自源图式表达方案，不是声称实验测量了亚细胞位置。
-- 只有真实分区才绘制边界。没有证据证明某蛋白进入核内，不在核内再复制一份节点。
-
-`position` 与 `region` 均使用 mm，单位专用于画质/空间布局，不能与实验量纲相混。矩形节点是结构符号，不表示细胞或分子实际比例。
-
-### 数据与图例
-
-定性机制不得虚构表达量、p 值、倍数变化或误差条。有真实数据时，在 `data_mappings` 中声明 `node/source.field/visual_channel/scale/unit`；文字通道可以直接绑定数值。声明颜色、大小或线宽时还要写明 `renderer_implemented`，否则检查明确提示“仅写元数据不足以完成视觉编码”。
-
-定量图应使用同仓 `scientific-data-figure` 的真实源表绘图方法，保留每根柱/线/点到 `table/row/column` 的映射和数值单位；图表与机制源计划共同登记于交付物，不可凭空写相对倍数。若用外部原始图，保留其来源与原比例尺，不能以 AI 背景图代替。
-
-图例由 `bio_semantics.py` 按**实际用到的关系**与节点类别生成：箭头端点、颜色/线型在图与图例中一致。类别色与定量色应分开，不让类别颜色同时伪装表达量。
-
-## 3. 运行、修改与验证
+按 [图式说明](templates/biological_extensions.md) 写 `/app/work/schematic_plan.json`。逐边审核后写 plan.review.status=reviewed、实际 coverage；保留不确定项和修改记录。建议先保存可用部分，再完善。
 
 ```bash
-python -B scripts/run.py --stage plan --input /input --plan /app/work/schematic_plan.json
-python -B scripts/run.py --stage render --input /input --plan /app/work/schematic_plan.json \
-  --output /app/output --work /app/work
+python -B scripts/run.py --stage plan --input /input --plan /app/work/schematic_plan.json --output /app/output
+python -B scripts/run.py --input /input --plan /app/work/schematic_plan.json --output /app/output --work /app/work
 ```
 
-审计划并确认状态、引文和类型后再 render。对于关键科学结构缺失，`status=partial`，不能靠 auto-plan 声称自动推断正确。
+输出 `figures/fig1.svg/.pdf/.png`、`schematic_plan.json`、`figure_map.json`、`qa_report.json`、`run_manifest.json` 和 `result.json`。SVG 保留可编辑 text 与稳定 ID，图元和图例共用形状/端点；PDF 保留文字，PNG 为指定 dpi。布局不可读时修改计划后重导，不能只提高分辨率掩盖错误。
 
-修改实体标签时改源计划重新导出 SVG/PDF/PNG。若仅替换 existing SVG 文字，可用：
+### 5. 已有图稿局部编辑
 
 ```bash
-python -B scripts/run.py --edit /app/work/fig1.svg --set '旧名称=新名称' --output /app/output
+python -B scripts/run.py --input /input --edit /input/original.svg --set '旧名称=新名称' --output /app/output
 ```
 
-局部 SVG 修改保留原语义 ID 和几何，随后必须按同一份计划重导其它导出件，不能两个版本混交。旧版本 SVG/PDF/PNG、计划、来源图和 QA 同版本保存。
+此命令精确修改唯一文字，保留原文件、几何和 ID，再用实际可用的 Inkscape/CairoSVG 导出 PDF/PNG；MuPDF 对虚线转换有已知丢失风险，仅无虚线时允许后备转换，不能静默降低关系表达。重复文字需按 ID 修改，不能任意改第一个。可用 `--patch /app/work/patch.json` 按 ID set 属性或 remove 元素；每项必须有 reason、经源核验的 evidence。修改箭头时检查原 SVG 的 marker/path/端点，不能只改线条颜色就宣称激活变抑制。新增图元或复杂格式用现有原生工具/明确 SVG 适配器完成，并保留未改元素及版本。
 
-打开 PNG 复核实体命名、箭头端点、反馈回路、跨膜方向、图例和文字遮挡。自动检查共 6 类：来源回看、机制语义词典/身份与分区核对、SVG 文本、PDF 字体与文字、PNG 分辨率、几何及文本适框。**脚本不能判断通路机制在本研究中的真实性，因此提示或限制属于真实交付，不可用风格美化掩盖。**
+初次编辑为 partial。实际检查修改、证据和预览后，可提供 `--edit-review review.json`，内容须含 status=reviewed、原始 original_sha256、与 edit_map 一致的 changes 以及实际覆盖表 coverage。无法导出时保留 SVG 和具体错误，不伪造 PDF 或完成状态。
 
-## 4. 失败与边界
+### 6. 合同回填和提交交付物
 
-- 适用于来源明确的常规科研与教学可视化。遇到会帮助设计、改造或传播危险生物因子的内容，省略有风险的机制细节和操作信息，按合同记录范围，仅交付安全且有来源的部分。
+原始 case_id 必须保留，实际合同每个字段都需有正确类型和实际结果。通用字段自动生成；其他字段通过计划 contract_values 或 `--contract-values values.json` **显式**适配，路径必须指到真实产物；不得按含有 figure/page 等子串猜语义。重新读取 result.json 和产物，检查字段、值、类型、文件名、原始 ID 和版本。
 
-- 缺方向/关系类型：不自动补 activation/inhibition，保留结果和需要复核的边。
-- 同名基因/蛋白歧义：保留原字符串，记录未知 ID/物种，不能跨文献私自统一。
-- 数值与文字/图表矛盾：在不确定性中列出具体文件与值，不静默选一个版本。
-- 实体过多或可读性差：保持页级主线，拆图或减少非核心注释，不以缩到无法阅读解决。
-- PDF 乱码/加密、图图源缺失：使用平台已有解析/渲染工具；不可读则 partial，不从领域标签猜内容。
-- 无可用材料：退出码 2；渲染失败退出码 1，并保留源计划与错误。
-- 本 Skill 不负责新实验设计、统计推断或论文正文章节写作。
+`parse.status`、`export_status`、`case_status` 各自说明解析、导出和任务是否完成。有缺项、语义待核实、未完成合同或缺必交导出件均不能报 complete；保留 missing_information/uncertainty。仅全部覆盖、来源及导出检查通过并完成科学审阅时才报 success/complete。不自报官方增益或估算分数。
 
-## 最小自造示例
+## Validation
 
-```bash
-python -B scripts/run.py --input examples/receptor_pathway \
-  --plan examples/receptor_pathway/schematic_plan.json --output /tmp/pathway-demo --no-mirror
-```
+1. 核对实际任务覆盖：所有必需实体、边、并行分支、反馈、图例和文件都在，不以示例答案代替实际材料。
+2. 核对身份与状态：基因/蛋白、物种、别名、复合物组分、状态变化与转运身份分别清楚；ID 缺失诚实报告。
+3. 逐边回原页/段核验作用、方向、否定、条件和证据性质；路径或引文存在不等于科学支持。
+4. 检查受体跨膜、节点完整归属、跨区室端点、负反馈 T 端和分支；实际打开 PNG/PDF 看遮挡、穿线、短边和裁切，自动检查不能替代视觉审阅。
+5. 从源表行列重取每个数值，核对颜色/大小/线宽/文字及共享域和图例；无数据不做定量编码。
+6. 打开 SVG 改一个标签并重导；检查原文件不变、未改图层保留、SVG/PDF/PNG 同版本，字体、尺寸、dpi 和全部标签可用。
+7. 回读 result.json，验证实际合同字段类型与产物存在、科学不确定性与状态自洽；检查记录进入 verification/qa，失败保留部分产物。
 
-`receptor_pathway` 已实际运行：结合、激活、磷酸化、跨区室转运和 T 端抑制，并实际导出 SVG/PDF/PNG，6 项检查通过。L/R/K1/I 和 Reporter gene 都是自造标签，不代表预验证生物通路；示例没有表达量，因此没有虚构数值。外部程序化图元可选扩展 `bio_semantics.py`，其核心不依赖另一目录或私有资源。
+## Failure modes
+
+| 症状 | 动作 |
+|---|---|
+| 缺方向、别名/物种歧义、来源冲突 | 保留独立身份/不确定项，不补因果；回原材料核对 |
+| 图注和正文表述不一致 | 分别列证据及条件，不能静默选一个 |
+| 缺材料、PDF 扫描或错序 | 用实际 PDF 渲染/OCR 和页图；不足时说明位置及影响 |
+| 分区过窄、箭头不可见、穿过节点 | 调整位置、画布、曲率或拆面板，保留所有科学信息 |
+| 字体缺失或导出工具不可用 | 查 doctor 和真实预览；换可用字体/转换器，不能把截图冒充可编辑源 |
+| 合同未知字段或类型不匹配 | 明确适配并回读，未解决保持 partial |
+
+## Budget and examples
+
+平台预算 900 秒/64 次模型请求。先读合同和原材料、保存计划及部分结果；随后集中完成科学审核和一次渲染修正，避免反复整图重建。自造示例 `examples/receptor_pathway`、`examples/feedback_data` 仅演示调用、分支/负反馈/转运及真实表格绑定，不是官方案例，也不证明官方性能。直接把上述 --input/--plan 换为示例路径即可运行。
+
+可复用方法来源见 [REUSE.md](REUSE.md)。公开作品入口见根目录 GITHUB_URL.txt；绘图不依赖访问 GitHub。不得用外部知识补造源材料结论。

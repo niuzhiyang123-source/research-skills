@@ -1,0 +1,20 @@
+{
+  "case_id": "synthetic-feedback-data",
+  "output_contract": {
+    "case_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array"
+    },
+    "sources": {
+      "type": "array"
+    },
+    "qa": {
+      "type": "object"
+    }
+  }
+}

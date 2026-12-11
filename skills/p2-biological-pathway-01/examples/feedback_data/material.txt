@@ -1,0 +1,7 @@
+Synthetic teaching model, not an established biological pathway or official case.
+Ligand L binds membrane receptor R; receptor R activates cytosolic protein A.
+A phosphorylates B to state B-P and activates C in the cytosol.
+C inhibits R as a negative feedback loop.
+B-P moves from cytosol into nucleus without changing identity or phosphorylation state.
+Nuclear B-P promotes transcription of gene G.
+Compartments are extracellular space, membrane, cytosol and nucleus; numerical values are synthetic measurements.

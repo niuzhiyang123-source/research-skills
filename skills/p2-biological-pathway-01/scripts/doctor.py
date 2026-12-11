@@ -19,7 +19,7 @@ from schematic_core import iter_files, read_text  # noqa: E402
 
 def probe(input_root: str, output_root: str) -> dict:
     modules = {}
-    for name in ("matplotlib", "numpy", "PIL", "pypdf", "openpyxl"):
+    for name in ("matplotlib", "numpy", "PIL", "pypdf", "openpyxl", "networkx", "pymupdf", "jsonschema", "cairosvg"):
         try:
             module = __import__(name)
             modules[name] = getattr(module, "__version__", "available")

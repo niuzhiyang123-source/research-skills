@@ -2,7 +2,7 @@
   "title": "受体激活、磷酸化与入核（自造机制示例）",
   "status": "agent_reviewed_synthetic_example",
   "layout": {
-    "width_mm": 190,
+    "width_mm": 220,
     "height_mm": 105
   },
   "biological_legend": true,
@@ -22,7 +22,10 @@
       "source": {
         "path": "material.txt",
         "quote": "配体L结合膜受体R"
-      }
+      },
+      "species": "synthetic",
+      "identity": "ligand",
+      "state": "unmodified"
     },
     {
       "id": "receptor_r",
@@ -35,7 +38,11 @@
       "source": {
         "path": "material.txt",
         "quote": "膜受体R位于细胞膜"
-      }
+      },
+      "species": "synthetic",
+      "identity": "receptor_r",
+      "state": "unmodified",
+      "width_mm": 34
     },
     {
       "id": "k1",
@@ -43,13 +50,16 @@
       "kind": "protein",
       "standard_id": "self-test:K1-not-a-real-identifier",
       "position": {
-        "x_mm": 91,
+        "x_mm": 99,
         "y_mm": 34
       },
       "source": {
         "path": "material.txt",
         "quote": "受体R活化蛋白K1"
-      }
+      },
+      "species": "synthetic",
+      "identity": "K1",
+      "state": "unmodified"
     },
     {
       "id": "k1_p",
@@ -57,13 +67,16 @@
       "kind": "protein",
       "standard_id": "self-test:K1-P-not-a-real-identifier",
       "position": {
-        "x_mm": 122,
+        "x_mm": 137,
         "y_mm": 34
       },
       "source": {
         "path": "material.txt",
         "quote": "蛋白K1磷酸化生成K1-P"
-      }
+      },
+      "species": "synthetic",
+      "identity": "K1",
+      "state": "phosphorylated"
     },
     {
       "id": "k1_p_nuclear",
@@ -71,26 +84,32 @@
       "kind": "protein",
       "standard_id": "self-test:K1-P-not-a-real-identifier",
       "position": {
-        "x_mm": 162,
+        "x_mm": 190,
         "y_mm": 34
       },
       "source": {
         "path": "material.txt",
         "quote": "K1-P从胞质转运入核"
-      }
+      },
+      "species": "synthetic",
+      "identity": "K1",
+      "state": "phosphorylated"
     },
     {
       "id": "expression",
-      "label": "报告基因表达（定性）",
+      "label": "报告基因表达\n（定性）",
       "kind": "output",
       "position": {
-        "x_mm": 162,
+        "x_mm": 190,
         "y_mm": 62
       },
       "source": {
         "path": "material.txt",
         "quote": "激活报告基因表达"
-      }
+      },
+      "species": "synthetic",
+      "identity": "expression",
+      "state": "unmodified"
     },
     {
       "id": "inhibitor",
@@ -103,7 +122,10 @@
       "source": {
         "path": "material.txt",
         "quote": "抑制剂I抑制受体R"
-      }
+      },
+      "species": "synthetic",
+      "identity": "inhibitor",
+      "state": "unmodified"
     }
   ],
   "groups": [
@@ -123,7 +145,8 @@
       "source": {
         "path": "material.txt",
         "quote": "膜受体R位于细胞膜"
-      }
+      },
+      "id": "membrane"
     },
     {
       "label": "胞质",
@@ -133,15 +156,16 @@
         "k1_p"
       ],
       "region": {
-        "x_mm": 77,
+        "x_mm": 82,
         "y_mm": 18,
-        "width_mm": 66,
+        "width_mm": 83,
         "height_mm": 65
       },
       "source": {
         "path": "material.txt",
         "quote": "K1-P从胞质转运入核"
-      }
+      },
+      "id": "cytosol"
     },
     {
       "label": "细胞核",
@@ -151,7 +175,7 @@
         "expression"
       ],
       "region": {
-        "x_mm": 145,
+        "x_mm": 174,
         "y_mm": 18,
         "width_mm": 38,
         "height_mm": 65
@@ -159,7 +183,8 @@
       "source": {
         "path": "material.txt",
         "quote": "转运入核"
-      }
+      },
+      "id": "nucleus"
     }
   ],
   "relations": [
@@ -171,6 +196,14 @@
       "evidence": {
         "path": "material.txt",
         "quote": "配体L结合膜受体R"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     },
     {
@@ -181,6 +214,14 @@
       "evidence": {
         "path": "material.txt",
         "quote": "受体R活化蛋白K1"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     },
     {
@@ -191,6 +232,14 @@
       "evidence": {
         "path": "material.txt",
         "quote": "蛋白K1磷酸化生成K1-P"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     },
     {
@@ -203,6 +252,14 @@
       "evidence": {
         "path": "material.txt",
         "quote": "K1-P从胞质转运入核"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     },
     {
@@ -213,6 +270,14 @@
       "evidence": {
         "path": "material.txt",
         "quote": "激活报告基因表达"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     },
     {
@@ -223,8 +288,26 @@
       "evidence": {
         "path": "material.txt",
         "quote": "抑制剂I抑制受体R"
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
       }
     }
   ],
-  "source_mode": "agent_or_user_plan"
+  "source_mode": "agent_or_user_plan",
+  "review": {
+    "status": "reviewed",
+    "basis": "Synthetic material.txt only; not an official case or biological experiment"
+  },
+  "coverage": [
+    {
+      "requirement": "Synthetic source entities, typed relations, compartments and SVG/PDF/PNG",
+      "status": "complete"
+    }
+  ]
 }

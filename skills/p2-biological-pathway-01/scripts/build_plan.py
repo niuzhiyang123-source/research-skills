@@ -159,13 +159,11 @@ def infer(title: str, text: str, files: Sequence[str], input_root: str) -> Dict[
         eid = f"step_{i + 1}"
         entities.append({"id": eid, "label": label, "kind": "process", "source": source_locator(material or "", input_root, label) if material else {}})
     relations = []
-    for i in range(len(entities) - 1):
-        relations.append({"source": entities[i]["id"], "target": entities[i + 1]["id"], "relation": "sequence",
-                          "label": "", "evidence": entities[i]["source"]})
+    # Text order does not support biological causality. Agent supplies verified edges.
     return {"title": title, "entities": entities, "relations": relations,
             "layout": {"width_mm": 180, "orientation": "horizontal"},
             "sources": [{"path": os.path.relpath(p, input_root), "sha256": sha256_file(p)} for p in files],
-            "rationale": ["candidate entities are literal headings/list lines; agent must verify scientific relations before export"]}
+            "status": "draft_from_material", "rationale": ["Candidate labels only; no causal edges inferred from text order"]}
 
 
 def main() -> int:

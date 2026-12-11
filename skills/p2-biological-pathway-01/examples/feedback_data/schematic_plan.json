@@ -1,0 +1,550 @@
+{
+  "title": "Synthetic branch, negative feedback and transport",
+  "status": "reviewed_example",
+  "review": {
+    "status": "reviewed",
+    "basis": "Synthetic material.txt only"
+  },
+  "coverage": [
+    {
+      "requirement": "Typed branch, negative feedback, transport, gene and quantitative channels",
+      "status": "complete"
+    }
+  ],
+  "entities": [
+    {
+      "id": "L",
+      "label": "Ligand L",
+      "kind": "compound",
+      "position": {
+        "x_mm": 27,
+        "y_mm": 45
+      },
+      "width_mm": 20,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          2,
+          2
+        ],
+        "quote": "Ligand L binds membrane receptor R; receptor R activates cytosolic protein A."
+      },
+      "species": "synthetic",
+      "identity": "L",
+      "state": "unmodified"
+    },
+    {
+      "id": "R",
+      "label": "Receptor R",
+      "kind": "receptor",
+      "position": {
+        "x_mm": 60,
+        "y_mm": 45
+      },
+      "width_mm": 20,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          2,
+          2
+        ],
+        "quote": "Ligand L binds membrane receptor R; receptor R activates cytosolic protein A."
+      },
+      "species": "synthetic",
+      "identity": "R",
+      "state": "unmodified"
+    },
+    {
+      "id": "A",
+      "label": "A",
+      "kind": "protein",
+      "position": {
+        "x_mm": 100,
+        "y_mm": 45
+      },
+      "width_mm": 24,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          2,
+          2
+        ],
+        "quote": "Ligand L binds membrane receptor R; receptor R activates cytosolic protein A."
+      },
+      "species": "synthetic",
+      "identity": "A",
+      "state": "unmodified"
+    },
+    {
+      "id": "B",
+      "label": "B-P",
+      "kind": "protein",
+      "position": {
+        "x_mm": 139,
+        "y_mm": 45
+      },
+      "width_mm": 24,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          3,
+          3
+        ],
+        "quote": "A phosphorylates B to state B-P and activates C in the cytosol."
+      },
+      "species": "synthetic",
+      "identity": "B",
+      "state": "P"
+    },
+    {
+      "id": "C",
+      "label": "C",
+      "kind": "protein",
+      "position": {
+        "x_mm": 139,
+        "y_mm": 80
+      },
+      "width_mm": 24,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          3,
+          3
+        ],
+        "quote": "A phosphorylates B to state B-P and activates C in the cytosol."
+      },
+      "species": "synthetic",
+      "identity": "C",
+      "state": "unmodified"
+    },
+    {
+      "id": "Bn",
+      "label": "B-P (nuclear)",
+      "kind": "protein",
+      "position": {
+        "x_mm": 196,
+        "y_mm": 45
+      },
+      "width_mm": 24,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          5,
+          5
+        ],
+        "quote": "B-P moves from cytosol into nucleus without changing identity or phosphorylation state."
+      },
+      "species": "synthetic",
+      "identity": "B",
+      "state": "P"
+    },
+    {
+      "id": "G",
+      "label": "Gene G",
+      "kind": "gene",
+      "position": {
+        "x_mm": 196,
+        "y_mm": 85
+      },
+      "width_mm": 24,
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          6,
+          6
+        ],
+        "quote": "Nuclear B-P promotes transcription of gene G."
+      },
+      "species": "synthetic",
+      "identity": "G",
+      "state": "unmodified"
+    }
+  ],
+  "relations": [
+    {
+      "source": "L",
+      "target": "R",
+      "relation": "binding",
+      "label": "binds",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          2,
+          2
+        ],
+        "quote": "Ligand L binds membrane receptor R; receptor R activates cytosolic protein A."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      }
+    },
+    {
+      "source": "R",
+      "target": "A",
+      "relation": "activation",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          2,
+          2
+        ],
+        "quote": "Ligand L binds membrane receptor R; receptor R activates cytosolic protein A."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      }
+    },
+    {
+      "source": "A",
+      "target": "B",
+      "relation": "phosphorylation",
+      "label": "+P",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          3,
+          3
+        ],
+        "quote": "A phosphorylates B to state B-P and activates C in the cytosol."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      }
+    },
+    {
+      "source": "A",
+      "target": "C",
+      "relation": "activation",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          3,
+          3
+        ],
+        "quote": "A phosphorylates B to state B-P and activates C in the cytosol."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      }
+    },
+    {
+      "source": "C",
+      "target": "R",
+      "relation": "inhibition",
+      "label": "negative feedback",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          4,
+          4
+        ],
+        "quote": "C inhibits R as a negative feedback loop."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      },
+      "role": "feedback",
+      "curvature": -0.65
+    },
+    {
+      "source": "B",
+      "target": "Bn",
+      "relation": "translocation",
+      "label": "cytosol to nucleus",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          5,
+          5
+        ],
+        "quote": "B-P moves from cytosol into nucleus without changing identity or phosphorylation state."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      },
+      "compartment_from": "cytosol",
+      "compartment_to": "nucleus"
+    },
+    {
+      "source": "Bn",
+      "target": "G",
+      "relation": "transcription",
+      "label": "",
+      "evidence": {
+        "path": "material.txt",
+        "lines": [
+          6,
+          6
+        ],
+        "quote": "Nuclear B-P promotes transcription of gene G."
+      },
+      "conditions": [
+        "synthetic teaching example"
+      ],
+      "evidence_type": "synthetic_material",
+      "review": {
+        "supports_relation": true,
+        "supports_direction": true
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "outside",
+      "label": "Extracellular",
+      "kind": "compartment",
+      "members": [
+        "L"
+      ],
+      "region": {
+        "x_mm": 5,
+        "y_mm": 24,
+        "width_mm": 43,
+        "height_mm": 88
+      },
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          7,
+          7
+        ],
+        "quote": "Compartments are extracellular space, membrane, cytosol and nucleus; numerical values are synthetic measurements."
+      }
+    },
+    {
+      "id": "membrane",
+      "label": "Membrane",
+      "kind": "membrane",
+      "members": [
+        "R"
+      ],
+      "region": {
+        "x_mm": 55,
+        "y_mm": 24,
+        "width_mm": 10,
+        "height_mm": 88
+      },
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          7,
+          7
+        ],
+        "quote": "Compartments are extracellular space, membrane, cytosol and nucleus; numerical values are synthetic measurements."
+      }
+    },
+    {
+      "id": "cytosol",
+      "label": "Cytosol",
+      "kind": "compartment",
+      "members": [
+        "A",
+        "B",
+        "C"
+      ],
+      "region": {
+        "x_mm": 78,
+        "y_mm": 24,
+        "width_mm": 83,
+        "height_mm": 88
+      },
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          7,
+          7
+        ],
+        "quote": "Compartments are extracellular space, membrane, cytosol and nucleus; numerical values are synthetic measurements."
+      }
+    },
+    {
+      "id": "nucleus",
+      "label": "Nucleus",
+      "kind": "compartment",
+      "members": [
+        "Bn",
+        "G"
+      ],
+      "region": {
+        "x_mm": 177,
+        "y_mm": 24,
+        "width_mm": 38,
+        "height_mm": 88
+      },
+      "source": {
+        "path": "material.txt",
+        "lines": [
+          7,
+          7
+        ],
+        "quote": "Compartments are extracellular space, membrane, cytosol and nucleus; numerical values are synthetic measurements."
+      }
+    }
+  ],
+  "layout": {
+    "width_mm": 220
+  },
+  "export": {
+    "dpi": 300
+  },
+  "data_mappings": [
+    {
+      "node": "A",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 1,
+      "row_key": {
+        "entity": "A"
+      },
+      "field": "expression",
+      "visual_channel": "color",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "node": "A",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 1,
+      "row_key": {
+        "entity": "A"
+      },
+      "field": "expression",
+      "visual_channel": "text",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "node": "B",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 2,
+      "row_key": {
+        "entity": "B"
+      },
+      "field": "expression",
+      "visual_channel": "color",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "node": "B",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 2,
+      "row_key": {
+        "entity": "B"
+      },
+      "field": "expression",
+      "visual_channel": "text",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "node": "C",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 3,
+      "row_key": {
+        "entity": "C"
+      },
+      "field": "expression",
+      "visual_channel": "color",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "node": "C",
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 3,
+      "row_key": {
+        "entity": "C"
+      },
+      "field": "expression",
+      "visual_channel": "text",
+      "unit": "a.u.",
+      "domain": [
+        0,
+        4
+      ],
+      "cmap": "viridis"
+    },
+    {
+      "edge_index": 1,
+      "source": {
+        "path": "data.csv"
+      },
+      "row": 1,
+      "field": "confidence",
+      "visual_channel": "width",
+      "unit": "unitless",
+      "domain": [
+        0,
+        1
+      ],
+      "range": [
+        0.7,
+        1.8
+      ]
+    }
+  ]
+}
