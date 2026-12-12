@@ -179,6 +179,15 @@ def footer(slide,policy,index):
     return records
 
 
+def painted_bounds(shape):
+    """Axis-aligned envelope of the rotated object, in slide EMUs."""
+    import math
+    angle=math.radians(shape.rotation or 0)
+    c,s=abs(math.cos(angle)),abs(math.sin(angle))
+    w,h=shape.width*c+shape.height*s,shape.width*s+shape.height*c
+    return shape.left+(shape.width-w)/2,shape.top+(shape.height-h)/2,w,h
+
+
 def adapt(source_path,template_path,plan,output):
     from slide_core import select_layout,sha256
     validate_native_parts(source_path);validate_native_parts(template_path)
@@ -218,10 +227,29 @@ def adapt(source_path,template_path,plan,output):
             dest=[left,top,max(p.left+p.width for p in candidates)-left,max(p.top+p.height for p in candidates)-top]
         else:raise ValueError('No target content placeholder; declare actual safe content_bounds_in')
         if objects:
-            x0=min(s.left for s in objects);y0=min(s.top for s in objects)
-            sw=max(s.left+s.width for s in objects)-x0;sh=max(s.top+s.height for s in objects)-y0
+            boxes=[painted_bounds(obj) for obj in objects]
+            x0=min(b[0] for b in boxes);y0=min(b[1] for b in boxes)
+            sw=max(x+w for x,y,w,h in boxes)-x0
+            sh=max(y+h for x,y,w,h in boxes)-y0
             scale=min(dest[2]/max(1,sw),dest[3]/max(1,sh))
         else:x0=y0=0;scale=1;sw=sh=0
+        # Only reflow an unassigned text/picture pair. Never split annotated
+        # composites, connectors, groups or explicit placeholder assignments.
+        shifts={}
+        if len(objects)==2 and not explicit:
+            pic=next((o for o in objects if o.shape_type==13 and o.rotation),None)
+            txt=next((o for o in objects if o.has_text_frame and o.text.strip()),None)
+            if pic is not None and txt is not None:
+                px,py,pw,ph=painted_bounds(pic)
+                tx,ty,tw,th=painted_bounds(txt)
+                gap=EMU*.15
+                if px<tx+tw and tx<px+pw and py<ty+th and ty<py+ph:
+                    first,second=(pic,txt) if py+ph/2<ty+th/2 else (txt,pic)
+                    _,fy,_,fh=painted_bounds(first)
+                    shifts[second.shape_id]=fy+fh+gap-painted_bounds(second)[1]
+                    y0=fy
+                    sh=ph+th+gap
+                    scale=min(dest[2]/max(1,sw),dest[3]/sh)
         transferred=[];id_map={}
         if old.shapes.title is not None:id_map[str(old.shapes.title.shape_id)]=str(title.shape_id)
         for shape in objects:
@@ -234,11 +262,12 @@ def adapt(source_path,template_path,plan,output):
                     id_map[str(shape.shape_id)]=str(box.shape_id)
                     transferred.append({'source_shape':shape.shape_id,'target_shape':box.shape_id,'mode':'inherited_text'})
                     continue
-                s=min(box.width/max(1,shape.width),box.height/max(1,shape.height))
+                _,_,pw,ph=painted_bounds(shape)
+                s=min(box.width/max(1,pw),box.height/max(1,ph))
                 bounds=[box.left+(box.width-shape.width*s)/2,box.top+(box.height-shape.height*s)/2,shape.width*s,shape.height*s]
             else:
                 bounds=[dest[0]+(dest[2]-sw*scale)/2+(shape.left-x0)*scale,
-                        dest[1]+(dest[3]-sh*scale)/2+(shape.top-y0)*scale,shape.width*scale,shape.height*scale]
+                        dest[1]+(dest[3]-sh*scale)/2+(shape.top+shifts.get(shape.shape_id,0)-y0)*scale,shape.width*scale,shape.height*scale]
             copied=transfer_shape(shape,new,copier,bounds,id_map)
             object_scale=bounds[2]/max(1,shape.width)
             # Keep explicit typography size relative to uniform geometry scaling.
