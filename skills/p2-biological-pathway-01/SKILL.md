@@ -9,6 +9,10 @@ description: Create and edit source-bound biological mechanism/pathway figures w
 
 ## Workflow
 
+先区分新绘与原图局部编辑。局部编辑只改授权对象，保留原始分组、坐标和未修改的连线。以下自动避让只适用于新绘。
+
+新绘时逐条核对“起点、终点、端点符号、证据、所在区室”。特别检查 A→B→C 与 A→C 并存、双向独立作用及反馈。渲染器对未指定曲率的边尝试避开第三方节点和同轨反向边。曲线仅表示走线，反馈必须有材料依据和文字标记。若显式 curvature 导致冲突，保留约束并报告，获得允许后再调整。导出后在目标尺寸核对箭头是否可辨、标签是否挡线、跨膜位置是否正确。几何采样不覆盖全部文字和线线交叉，检查未通过时不得声称已完成。
+
 ### 1. 读实际输入，建立覆盖表
 
 安装路径 `/skills/weekly-skill`；输入 `/input/case.json`、`task.md` 和材料实物；工作 `/app/work`；最终文件 `/app/output`。先运行 `python -B scripts/doctor.py --input /input --output /app/output` 核对环境。依赖、图式及边界见 [README.md](README.md) 和 [biological_extensions.md](templates/biological_extensions.md)。

@@ -138,7 +138,7 @@ def render(plan, output, figure_id='fig1'):
     data_legends = list({(m['field'],m['visual_channel'],str(m.get('domain')),m.get('unit','')):m for m in data}.values())
     extras = []
     if any(r.get('role') == 'feedback' for r in plan.get('relations', [])):
-        extras.append('curved: feedback; endpoint retains effect')
+        extras.append('Feedback is labelled; line ends show effect')
     if any(r.get('certainty') == 'uncertain' for r in plan.get('relations', [])):
         extras.append('proposed: uncertain/inferred relation')
     rows = math.ceil((len(kinds)+len(types))/3)+len(extras)+len(data_legends)
@@ -180,19 +180,42 @@ def render(plan, output, figure_id='fig1'):
         arrow.set_gid('edge_'+str(i));ax.add_patch(arrow)
         if math.hypot(x2-x1,y2-y1)<3:
             route_issues.append('Insufficient visible edge length: '+str(i))
+        # Sample the actual Matplotlib quadratic in millimetres. Reversed
+        # endpoints invert the normal, so opposite radii retrace the same path.
+        def obstacles(rad):
+            arrow.set_connectionstyle(f'arc3,rad={rad}')
+            p0,p1,p2=arrow.get_path().vertices[:3]
+            count=max(20,math.ceil(math.dist(p0,p1)+math.dist(p1,p2)))
+            hits=set()
+            for step in range(1,count):
+                t=step/count
+                x,y=(1-t)**2*p0+2*(1-t)*t*p1+t*t*p2
+                if not (1<x<width-1 and 11<y<dims['content_bottom']+4):
+                    hits.add('title, legend or canvas boundary')
+                for other in placed:
+                    if other['id'] in (a['id'],b['id']): continue
+                    if abs(x-other['x'])<other['w']/2+2 and abs(y-other['y'])<other['h']/2+2:
+                        hits.add('unrelated node '+other['id'])
+            for prev in edge_records:
+                pair=(prev['source'],prev['target'])
+                if pair==(a['id'],b['id']) and abs(rad-prev['curvature'])<.12:
+                    hits.add('coincident '+prev['id'])
+                elif pair==(b['id'],a['id']) and abs(rad+prev['curvature'])<.12:
+                    hits.add('coincident '+prev['id'])
+            return hits
+        hits=obstacles(curve)
+        if hits and 'curvature' not in r and a is not b:
+            for alt in (.22,-.22,.36,-.36,.5,-.5,.72,-.72):
+                if not obstacles(alt):
+                    curve,hits=alt,set()
+                    break
+            arrow.set_connectionstyle(f'arc3,rad={curve}')
+        route_issues.extend(f'Edge {i} crosses {hit}' for hit in sorted(hits))
         vertices=arrow.get_path().vertices
-        if len(vertices)>=3:
-            p0,p1,p2=vertices[:3]
-            for other in placed:
-                if other['id'] in {r['source'],r['target']}: continue
-                for step in range(1,20):
-                    t=step/20
-                    point=(1-t)**2*p0+2*(1-t)*t*p1+t*t*p2
-                    if abs(point[0]-other['x'])<other['w']/2+.5 and abs(point[1]-other['y'])<other['h']/2+.5:
-                        route_issues.append('Edge '+str(i)+' crosses unrelated node '+other['id']);break
         label=r.get('label','')
         if r.get('certainty')=='uncertain': label=(label+' (proposed)').strip()
-        if role=='feedback' and not label: label='feedback'
+        if role=='feedback' and 'feedback' not in label.lower() and '反馈' not in label:
+            label=('feedback '+label).strip()
         if label:
             # Arc midpoint offset; move label with curvature rather than put it on nodes.
             midpoint=(vertices[0]+2*vertices[1]+vertices[2])/4 if len(vertices)>=3 else [(x1+x2)/2,(y1+y2)/2]
