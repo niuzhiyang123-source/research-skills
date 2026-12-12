@@ -390,10 +390,34 @@ def insert_source_table(slide, spec, root, theme):
         for c,key in enumerate(columns):
             value=rows[source_row-2][key];table.cell(r,c).text=value
             cells.append({"path":spec["path"],"row":source_row,"column":key,"raw_value":value,"sha256":sha256(path)})
-    for row in table.rows:
-        for cell in row.cells:
+    from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+    from decimal import Decimal, InvalidOperation
+    import unicodedata
+    def numeric(value):
+        try:
+            return Decimal(value.strip().rstrip('%').replace('−','-')).is_finite()
+        except InvalidOperation:
+            return False
+    def units(value):
+        return sum(2 if unicodedata.east_asian_width(ch) in ('W','F') else 1 for ch in value)
+    # Allocate the original frame by actual visible strings. Preserve raw
+    # precision and units, even for cells with trailing zeroes.
+    weights=[max(6,max(units(row.cells[c].text) for row in table.rows)+2) for c in range(len(columns))]
+    total=shape.width
+    remaining=total
+    for c,weight in enumerate(weights):
+        width=round(total*weight/sum(weights)) if c<len(weights)-1 else remaining
+        table.columns[c].width=width
+        remaining-=width
+        numbers=all(numeric(table.cell(r,c).text) for r in range(1,len(selected)+1))
+        for r,row in enumerate(table.rows):
+            cell=row.cells[c]
+            cell.vertical_anchor=MSO_ANCHOR.MIDDLE
             for paragraph in cell.text_frame.paragraphs:
-                for run in paragraph.runs:run.font.size=Pt(16)
+                paragraph.alignment=PP_ALIGN.RIGHT if numbers else PP_ALIGN.LEFT
+                for run in paragraph.runs:
+                    run.font.size=Pt(16)
+                    if r==0:run.font.bold=True
     return cells
 
 
