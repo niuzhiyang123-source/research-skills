@@ -145,16 +145,28 @@ def _bar_panel(fig: Any, ax: Any, x: float, y: float, w: float, h: float,
     for i, entry in enumerate(entries):
         rect = chart.bar(i + 0.5, entry["value"], width=0.58, color="#2166AC" if i == 0 else "#1B7837", linewidth=0.6)[0]
         rect.set_gid("data_bar_%d" % entry["row"])
-        chart.text(i + 0.5, entry["value"] + (.03*span if entry["value"]>=0 else -.03*span), entry["raw"], fontsize=6,
-                   ha="center", va="bottom" if entry["value"]>=0 else "top", color="#222222").set_gid("data_value_%d" % entry["row"])
-        chart.text(i + 0.5, -.10, entry["label"], transform=chart.get_xaxis_transform(), fontsize=6, ha="center", va="top", clip_on=False).set_gid("data_category_%d"%entry["row"])
+        number=chart.text(i + 0.5, entry["value"] + (.03*span if entry["value"]>=0 else -.03*span), entry["raw"], fontsize=6,
+                   ha="center", va="bottom" if entry["value"]>=0 else "top", color="#222222")
+        number.set_gid("data_value_%d" % entry["row"])
+        lane=(w-12)/len(entries)
+        lines=text_lines(entry["label"],lane-1,6,font)
+        category_text=chart.text(i+.5,-.10,"\n".join(lines),transform=chart.get_xaxis_transform(),fontsize=6,ha="center",va="top",clip_on=False)
+        category_text.set_gid("data_category_%d"%entry["row"])
+        # Record the actual printed number, not an estimated chart cell.
+        renderer=fig.canvas.get_renderer()
+        mm=25.4/fig.dpi
+        box=number.get_window_extent(renderer)
+        cat=category_text.get_window_extent(renderer)
+        fits=(max(box.width,cat.width)*mm<=lane and
+              fig.get_figheight()*25.4-cat.y0*mm<=y+h-9 and
+              box.y0>=chart.bbox.y0 and box.y1<=chart.bbox.y1)
         records.append({"id": "data_value_%d" % entry["row"], "type": "raw_numeric_display",
-                        "x_mm": x + 5 + (i + 0.5) * (w - 8) / len(entries), "y_mm": y + 20,
-                        "width_mm": (w - 8) / len(entries), "height_mm": 5, "layer": "data",
+                        "x_mm": box.x0*mm, "y_mm": fig.get_figheight()*25.4-box.y1*mm,
+                        "width_mm": box.width*mm, "height_mm": box.height*mm, "layer": "data",
                         "value": entry["value"], "raw_value": entry["raw"],
                         "category": entry["label"], "category_column": category, "panel": "result",
                         "source": {"path": source["path"], "row": entry["row"], "column": value, "quote": source.get("quote", "")},
-                        "text_fits": True})
+                        "text_fits": bool(fits)})
     chart.set_title(data.get("axis_label", value), fontsize=5.5, color="#333333", pad=2)
     fits = _text_block(ax, panel.get("claim", ""), (x+3,y+h-9,w-6,8), font, "chart_claim", 6.2)
     if not fits:
